@@ -1,0 +1,36 @@
+[tools]
+xcodegen = "2.45.4"
+swiftformat = "0.61.1"
+swiftlint = "0.63.3"
+xcbeautify = "3.2.1"
+
+[tasks.setup]
+description = "Download the pinned libghostty build and its resources"
+run = "scripts/setup.sh"
+
+[tasks.generate]
+description = "Generate Malva.xcodeproj from project.yml"
+run = "xcodegen generate --quiet"
+
+[tasks.build]
+description = "Build the Debug app"
+depends = ["generate"]
+run = "set -o pipefail && xcodebuild -project Malva.xcodeproj -scheme Malva -configuration Debug -destination 'platform=macOS,arch=arm64' -derivedDataPath build build | xcbeautify --quiet"
+
+[tasks.run]
+description = "Build and launch the Debug app"
+depends = ["build"]
+run = "open build/Build/Products/Debug/Malva.app"
+
+[tasks.test]
+description = "Run the unit tests"
+depends = ["generate"]
+run = "set -o pipefail && xcodebuild -project Malva.xcodeproj -scheme Malva -destination 'platform=macOS,arch=arm64' -derivedDataPath build test | xcbeautify --quiet"
+
+[tasks.format]
+description = "Format the Swift sources"
+run = "swiftformat ."
+
+[tasks.lint]
+description = "Lint the Swift sources"
+run = "swiftlint lint --fix --quiet"

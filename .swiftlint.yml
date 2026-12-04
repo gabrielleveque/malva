@@ -1,0 +1,18 @@
+included:
+  - Malva
+  - MalvaTests
+
+disabled_rules:
+  - trailing_comma
+  - opening_brace
+
+opt_in_rules:
+  - closure_spacing
+  - empty_count
+  - first_where
+  - sorted_imports
+  - conditional_returns_on_newline
+
+line_length: 120
+identifier_name:
+  excluded: [id, x, y, w, h]

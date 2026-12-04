@@ -1,0 +1,10 @@
+# Malva's defaults. The user's own Ghostty configuration is loaded after this
+# file, so any key set there wins.
+
+background = #121416
+foreground = #a8aaab
+font-family = Menlo
+font-size = 14
+window-padding-x = 14
+window-padding-y = 10
+window-padding-balance = false

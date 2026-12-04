@@ -1,0 +1,20 @@
+--swiftversion 6.0
+--exclude build,GhosttyKit.xcframework,Malva.xcodeproj
+
+--indent 4
+--maxwidth 120
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--closingparen balanced
+--commas always
+--header strip
+--importgrouping alpha
+--self remove
+--stripunusedargs closure-only
+
+--enable isEmpty
+--enable blankLineAfterImports
+--disable redundantSelf
+--disable markTypes
+--disable organizeDeclarations
