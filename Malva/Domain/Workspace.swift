@@ -50,8 +50,7 @@ struct Workspace: Codable, Equatable {
     /// Adds a terminal to a project, expands the project and selects the new terminal.
     mutating func addTerminal(to projectID: Project.ID) {
         guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
-        let name = Terminal.nextName(avoiding: projects[index].terminals.map(\.name))
-        let terminal = Terminal(name: name)
+        let terminal = Terminal()
         projects[index].terminals.append(terminal)
         projects[index].isExpanded = true
         selection = Selection(projectID: projectID, terminalID: terminal.id)
