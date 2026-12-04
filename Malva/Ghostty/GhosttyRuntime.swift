@@ -28,6 +28,7 @@ final class GhosttyRuntime {
         guard ghostty_init(UInt(CommandLine.argc), CommandLine.unsafeArgv) == GHOSTTY_SUCCESS else {
             throw .initializationFailed
         }
+        Self.restoreNumberFormat()
         guard let config = ghostty_config_new() else { throw .configurationFailed }
         if let defaults = Bundle.main.path(forResource: "defaults", ofType: "ghostty") {
             ghostty_config_load_file(config, defaults)
@@ -75,6 +76,16 @@ final class GhosttyRuntime {
     private static func exportResourcesDirectory() {
         guard let resources = Bundle.main.resourceURL?.appending(path: "ghostty") else { return }
         setenv("GHOSTTY_RESOURCES_DIR", resources.path, 1)
+    }
+
+    /// Sets the process's number format back to the C locale.
+    ///
+    /// `ghostty_init` switches the whole process to the user's locale. In a
+    /// locale with a decimal comma, such as French, macOS then reads the sizes
+    /// of SF Symbols wrong and draws them nearly invisible. Only the number
+    /// format is restored, so the shell keeps the user's language.
+    private static func restoreNumberFormat() {
+        setlocale(LC_NUMERIC, "C")
     }
 
     private nonisolated static func runtimeConfig() -> ghostty_runtime_config_s {
