@@ -6,7 +6,7 @@ struct TabBar: View {
     let selectedTerminalID: Terminal.ID?
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 2) {
             ForEach(project.terminals) { terminal in
                 TabPill(terminal: terminal, isSelected: terminal.id == selectedTerminalID)
             }
@@ -22,6 +22,7 @@ struct TabBar: View {
 private struct TabPill: View {
     @Environment(WorkspaceStore.self) private var store
     @State private var isHovered = false
+    @State private var isCloseHovered = false
     let terminal: Terminal
     let isSelected: Bool
 
@@ -37,9 +38,9 @@ private struct TabPill: View {
                 .padding(.horizontal, 30)
                 .frame(maxWidth: .infinity)
                 .frame(height: Metrics.tabHeight)
-                .background(Capsule().fill(isSelected ? Palette.tabSelected : .clear))
                 .contentShape(Capsule())
         }
+        .background(Capsule().fill(isSelected ? Palette.tabSelected : isHovered ? Palette.tabBarHovered : .clear))
         .buttonStyle(.plain)
         .overlay(alignment: .leading) {
             closeButton
@@ -57,9 +58,10 @@ private struct TabPill: View {
                 .font(.system(size: 9, weight: .bold))
                 .foregroundStyle(Palette.primaryText)
                 .frame(width: Metrics.tabCloseButtonSize, height: Metrics.tabCloseButtonSize)
-                .background(Circle().fill(Palette.tabCloseButton))
         }
+        .background(Circle().fill(isCloseHovered ? Palette.tabCloseButton : .clear))
         .buttonStyle(.plain)
         .accessibilityLabel("Close Tab")
+        .onHover{ isCloseHovered = $0 }
     }
 }

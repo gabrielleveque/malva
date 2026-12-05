@@ -6,8 +6,9 @@ import SwiftUI
 enum Palette {
     static let sidebarBackground = Color(hex: 0x202123)
     static let sidebarBorder = Color(hex: 0x2A2C2E)
-    static let rowSelected = Color(hex: 0x38393B)
+    static let rowSelected = Color(hex: 0x3A3C3D)
     static let rowIcon = Color(hex: 0xA5A6A8)
+    static let rowCloseButton = Color(hex: 0x55585A)
     static let treeConnector = Color(hex: 0x6C6E72)
 
     static let contentBackground = Color(hex: 0x121416)
@@ -16,6 +17,7 @@ enum Palette {
 
     static let tabBarFill = Color(hex: 0x222425)
     static let tabBarBorder = Color(hex: 0x2A2C2E)
+    static let tabBarHovered = Color(hex: 0x2E3031)
     static let tabSelected = Color(hex: 0x3A3C3D)
     static let tabCloseButton = Color(hex: 0x55585A)
 
