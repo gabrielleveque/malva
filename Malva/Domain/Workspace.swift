@@ -56,6 +56,15 @@ struct Workspace: Codable, Equatable {
         selection = Selection(projectID: projectID, terminalID: terminal.id)
     }
 
+    /// Renames a project. A blank name keeps the current one.
+    ///
+    /// Only the name shown in Malva changes: the folder on disk keeps its name.
+    mutating func renameProject(_ projectID: Project.ID, name: String) {
+        let name = name.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty, let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        projects[index].name = name
+    }
+
     /// Rename a terminal
     mutating func renameTerminal(_ terminalID: Terminal.ID, name: String) {
         guard let projectIndex = projects.firstIndex(where: { $0.terminals.contains { $0.id == terminalID } }),

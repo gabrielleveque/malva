@@ -8,6 +8,8 @@ struct SidebarProjectRow: View {
     @State private var isHovered = false
     @State private var isPlusBtnHovered = false
 
+    @State private var isRenaming = false
+
     var body: some View {
         Button {
             store.toggleExpansion(of: project.id)
@@ -18,13 +20,14 @@ struct SidebarProjectRow: View {
                     .frame(width: 12)
                 Image(systemName: "folder")
                     .font(.system(size: 13))
-                Text(project.name)
-                    .foregroundStyle(Palette.primaryText)
-                    .lineLimit(1)
+                RenamableText(project.name, isRenaming: $isRenaming) { name in
+                    store.renameProject(project.id, name: name)
+                }
+                .foregroundStyle(Palette.primaryText)
 
                 Spacer(minLength: 0)
 
-                if isHovered {
+                if isHovered && !isRenaming {
                     Button(action: addTerminal) {
                         Image(systemName: "plus")
                             .font(.system(size: 13, weight: .medium))
@@ -49,6 +52,9 @@ struct SidebarProjectRow: View {
         .contextMenu {
             Button("New Tab") {
                 store.addTerminal(to: project.id)
+            }
+            Button("Rename Project") {
+                isRenaming = true
             }
             Divider()
             Button("Remove Project", role: .destructive) {

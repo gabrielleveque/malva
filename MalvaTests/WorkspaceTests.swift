@@ -76,6 +76,29 @@ struct WorkspaceTests {
         #expect(workspace.selectedTerminal?.id == terminals[2].id)
     }
 
+    @Test
+    func renamingAProjectKeepsItsPath() throws {
+        var workspace = Workspace()
+        workspace.openFolder(folder)
+        let projectID = try #require(workspace.projects.first?.id)
+
+        workspace.renameProject(projectID, name: "  Chiffra API ")
+
+        #expect(workspace.projects.first?.name == "Chiffra API")
+        #expect(workspace.projects.first?.path == "/Users/me/chiffra")
+    }
+
+    @Test
+    func renamingAProjectToABlankNameKeepsItsName() throws {
+        var workspace = Workspace()
+        workspace.openFolder(folder)
+        let projectID = try #require(workspace.projects.first?.id)
+
+        workspace.renameProject(projectID, name: "   ")
+
+        #expect(workspace.projects.first?.name == "chiffra")
+    }
+
     private func workspaceWithTerminals(count: Int) -> Workspace {
         var workspace = Workspace()
         workspace.openFolder(folder)

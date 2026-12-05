@@ -7,9 +7,6 @@ struct SidebarTerminalRow: View {
     let isSelected: Bool
 
     @State private var isRenaming = false
-    @State private var draftName = ""
-    @FocusState private var isRenameFieldFocused: Bool
-
     @State private var isHovered = false
     @State private var isCloseBtnHovered = false
 
@@ -22,16 +19,13 @@ struct SidebarTerminalRow: View {
                     .stroke(Palette.treeConnector, lineWidth: 1.5)
                     .frame(width: 9, height: 11)
                     .offset(y: -4)
-                if isRenaming {
-                    renameField
-                } else {
-                    Text(terminal.name)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Palette.itemText(isSelected: isSelected))
-                        .lineLimit(1)
+                RenamableText(terminal.name, isRenaming: $isRenaming) { name in
+                    store.renameTerminal(terminal.id, name: name)
                 }
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Palette.itemText(isSelected: isSelected))
                 Spacer(minLength: 0)
-                if isHovered {
+                if isHovered && !isRenaming {
                     Button(action: closeTerminal) {
                             Image(systemName: "xmark")
                                 .font(.system(size: 10, weight: .medium))
@@ -59,7 +53,7 @@ struct SidebarTerminalRow: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button("Rename Tab") {
-                startRenaming()
+                isRenaming = true
             }
             Divider()
             Button("Close Tab") {
@@ -68,57 +62,7 @@ struct SidebarTerminalRow: View {
         }
     }
 
-    /// The field to rename the tab
-    private var renameField: some View {
-        TextField(
-            "Name",
-            text: $draftName
-        )
-        .focused($isRenameFieldFocused)
-        .disableAutocorrection(true)
-        .border(.secondary)
-        .onExitCommand {
-            isRenaming = false
-        }
-        .onSubmit {
-            endRenaming()
-        }
-        .onChange(of: isRenameFieldFocused) { _, isFocused in
-            if !isFocused {
-                endRenaming()
-            }
-        }
-    }
-
     private func closeTerminal() {
         store.closeTerminal(terminal.id)
-    }
-
-    private func startRenaming() {
-        draftName = terminal.name
-        isRenaming = true
-        isRenameFieldFocused = true
-    }
-
-    private func endRenaming() {
-        guard isRenaming else { return }
-        isRenaming = false
-        store.renameTerminal(terminal.id, name: draftName)
-    }
-}
-
-/// The "L" shaped line that links a terminal to its project.
-private struct TreeConnector: Shape {
-    func path(in rect: CGRect) -> Path {
-        let radius: CGFloat = 3
-        var path = Path()
-        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - radius))
-        path.addQuadCurve(
-            to: CGPoint(x: rect.minX + radius, y: rect.maxY),
-            control: CGPoint(x: rect.minX, y: rect.maxY)
-        )
-        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
-        return path
     }
 }

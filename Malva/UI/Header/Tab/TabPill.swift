@@ -1,25 +1,8 @@
 import SwiftUI
 
-/// The pill-shaped bar of tabs: one tab for each terminal of the project.
-struct TabBar: View {
-    let project: Project
-    let selectedTerminalID: Terminal.ID?
-
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(project.terminals) { terminal in
-                TabPill(terminal: terminal, isSelected: terminal.id == selectedTerminalID)
-            }
-        }
-        .padding(3)
-        .background(Capsule().fill(Palette.tabBarFill))
-        .overlay(Capsule().strokeBorder(Palette.tabBarBorder))
-    }
-}
-
 /// One tab. All tabs share the width of the bar equally. Hovering a tab shows
 /// its close button.
-private struct TabPill: View {
+struct TabPill: View {
     @Environment(WorkspaceStore.self) private var store
     @State private var isHovered = false
     @State private var isCloseHovered = false

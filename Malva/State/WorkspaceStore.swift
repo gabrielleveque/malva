@@ -37,6 +37,10 @@ final class WorkspaceStore {
         addTerminal(to: projectID)
     }
 
+    func renameProject(_ projectID: Project.ID, name: String) {
+        update { $0.renameProject(projectID, name: name) }
+    }
+
     func renameTerminal(_ terminalID: Terminal.ID, name: String) {
         update { $0.renameTerminal(terminalID, name: name) }
     }
