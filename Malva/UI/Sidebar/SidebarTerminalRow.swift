@@ -10,6 +10,9 @@ struct SidebarTerminalRow: View {
     @State private var draftName = ""
     @FocusState private var isRenameFieldFocused: Bool
 
+    @State private var isHovered = false
+    @State private var isCloseBtnHovered = false
+
     var body: some View {
         Button {
             store.selectTerminal(terminal.id)
@@ -29,9 +32,23 @@ struct SidebarTerminalRow: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
+                if isHovered {
+                    Button(action: closeTerminal) {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 10, weight: .medium))
+                                .foregroundStyle(Palette.rowIcon)
+                                .frame(width: 24, height: 24)
+                                .background(Circle().fill(isCloseBtnHovered ? Palette.rowCloseButton : .clear))
+                                .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .onHover { isCloseBtnHovered = $0 }
+                    .help("Close Tab")
+                    .accessibilityLabel("Close Tab")
+                }
             }
             .padding(.leading, Metrics.childIndent)
-            .padding(.trailing, 8)
+            .padding(.trailing, 4)
             .frame(height: Metrics.rowHeight)
             .background(
                 RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
@@ -39,6 +56,7 @@ struct SidebarTerminalRow: View {
             )
             .contentShape(Rectangle())
         }
+        .onHover { isHovered = $0 }
         .buttonStyle(.plain)
         .contextMenu {
             Button("Rename Tab") {
@@ -46,7 +64,7 @@ struct SidebarTerminalRow: View {
             }
 
             Button("Close Tab") {
-                store.closeTerminal(terminal.id)
+                closeTerminal()
             }
         }
     }
@@ -71,6 +89,10 @@ struct SidebarTerminalRow: View {
                 endRenaming()
             }
         }
+    }
+
+    private func closeTerminal() {
+        store.closeTerminal(terminal.id)
     }
 
     private func startRenaming() {

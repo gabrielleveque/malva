@@ -5,6 +5,9 @@ struct SidebarProjectRow: View {
     @Environment(WorkspaceStore.self) private var store
     let project: Project
 
+    @State private var isHovered = false
+    @State private var isPlusBtnHovered = false
+
     var body: some View {
         Button {
             store.toggleExpansion(of: project.id)
@@ -18,11 +21,27 @@ struct SidebarProjectRow: View {
                 Text(project.name)
                     .foregroundStyle(Palette.primaryText)
                     .lineLimit(1)
+
                 Spacer(minLength: 0)
+
+                if isHovered {
+                    Button(action: addTerminal) {
+                        Image(systemName: "plus")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(Palette.rowIcon)
+                            .frame(width: 24, height: 24)
+                            .background(Circle().fill(isPlusBtnHovered ? Palette.rowSelected : .clear))
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .onHover { isPlusBtnHovered = $0 }
+                    .help("New Tab")
+                    .accessibilityLabel("New Tab")
+                }
             }
             .font(.system(size: 13, weight: .medium))
             .foregroundStyle(Palette.rowIcon)
-            .padding(.horizontal, 8)
+            .padding(.leading, 8)
             .frame(height: Metrics.rowHeight)
             .contentShape(Rectangle())
         }
@@ -36,5 +55,12 @@ struct SidebarProjectRow: View {
                 store.removeProject(project.id)
             }
         }
+        .onHover { isHovered = $0 }
+    }
+
+
+
+    private func addTerminal() {
+        store.addTerminal(to: project.id)
     }
 }
