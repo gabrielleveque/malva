@@ -56,6 +56,16 @@ struct Workspace: Codable, Equatable {
         selection = Selection(projectID: projectID, terminalID: terminal.id)
     }
 
+
+    /// Rename a terminal
+    mutating func renameTerminal(_ terminalID: Terminal.ID, name: String) {
+        guard let projectIndex = projects.firstIndex(where: { $0.terminals.contains { $0.id == terminalID } }),
+            let index = projects[projectIndex].terminals.firstIndex(where: { $0.id == terminalID })
+        else { return }
+
+        projects[projectIndex].terminals[index].rename(name)
+    }
+
     /// Removes a terminal.
     ///
     /// When it was the selected terminal, the selection moves to the terminal on

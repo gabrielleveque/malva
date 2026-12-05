@@ -30,7 +30,8 @@ private struct TabPill: View {
             store.selectTerminal(terminal.id)
         } label: {
             Text(terminal.name)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
+                .foregroundColor(isSelected ? .white : .gray)
                 .foregroundStyle(Palette.primaryText)
                 .lineLimit(1)
                 .padding(.horizontal, 30)

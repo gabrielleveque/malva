@@ -6,6 +6,10 @@ struct SidebarTerminalRow: View {
     let terminal: Terminal
     let isSelected: Bool
 
+    @State private var isRenaming = false
+    @State private var draftName = ""
+    @FocusState private var isRenameFieldFocused: Bool
+
     var body: some View {
         Button {
             store.selectTerminal(terminal.id)
@@ -15,10 +19,15 @@ struct SidebarTerminalRow: View {
                     .stroke(Palette.treeConnector, lineWidth: 1.5)
                     .frame(width: 9, height: 11)
                     .offset(y: -4)
-                Text(terminal.name)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(Palette.primaryText)
-                    .lineLimit(1)
+                if isRenaming {
+                    renameField
+                } else {
+                    Text(terminal.name)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(isSelected ? .white : .gray)
+                        .foregroundStyle(Palette.primaryText)
+                        .lineLimit(1)
+                }
                 Spacer(minLength: 0)
             }
             .padding(.leading, Metrics.childIndent)
@@ -32,12 +41,51 @@ struct SidebarTerminalRow: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
+            Button("Rename Tab") {
+                startRenaming()
+            }
+
             Button("Close Tab") {
                 store.closeTerminal(terminal.id)
             }
         }
     }
+
+    /// The field to rename the tab
+    private var renameField: some View {
+        TextField(
+            "Name",
+            text: $draftName
+        )
+        .focused($isRenameFieldFocused)
+        .disableAutocorrection(true)
+        .border(.secondary)
+        .onExitCommand {
+            isRenaming = false
+        }
+        .onSubmit {
+            endRenaming()
+        }
+        .onChange(of: isRenameFieldFocused) { _, isFocused in
+            if !isFocused {
+                endRenaming()
+            }
+        }
+    }
+
+    private func startRenaming() {
+        draftName = terminal.name
+        isRenaming = true
+        isRenameFieldFocused = true
+    }
+
+    private func endRenaming() {
+        guard isRenaming else { return }
+        isRenaming = false
+        store.renameTerminal(terminal.id, name: draftName)
+    }
 }
+
 
 /// The "L" shaped line that links a terminal to its project.
 private struct TreeConnector: Shape {
