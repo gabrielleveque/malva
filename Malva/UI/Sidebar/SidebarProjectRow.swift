@@ -30,7 +30,7 @@ struct SidebarProjectRow: View {
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(Palette.rowIcon)
                             .frame(width: 24, height: 24)
-                            .background(Circle().fill(isPlusBtnHovered ? Palette.rowSelected : .clear))
+                            .background(Circle().fill(isPlusBtnHovered ? Palette.iconButtonHovered : .clear))
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
@@ -57,8 +57,6 @@ struct SidebarProjectRow: View {
         }
         .onHover { isHovered = $0 }
     }
-
-
 
     private func addTerminal() {
         store.addTerminal(to: project.id)

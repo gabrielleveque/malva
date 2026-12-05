@@ -14,7 +14,7 @@ struct SidebarView: View {
             .padding(.trailing, 2)
 
             ScrollView {
-                VStack(spacing: 0) {
+                VStack(spacing: 2) {
                     ForEach(store.workspace.projects) { project in
                         projectSection(project)
                     }

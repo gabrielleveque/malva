@@ -56,7 +56,6 @@ struct Workspace: Codable, Equatable {
         selection = Selection(projectID: projectID, terminalID: terminal.id)
     }
 
-
     /// Rename a terminal
     mutating func renameTerminal(_ terminalID: Terminal.ID, name: String) {
         guard let projectIndex = projects.firstIndex(where: { $0.terminals.contains { $0.id == terminalID } }),

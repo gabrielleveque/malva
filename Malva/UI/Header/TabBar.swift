@@ -32,15 +32,14 @@ private struct TabPill: View {
         } label: {
             Text(terminal.name)
                 .font(.system(size: 13, weight: isSelected ? .semibold : .regular))
-                .foregroundColor(isSelected ? .white : .gray)
-                .foregroundStyle(Palette.primaryText)
+                .foregroundStyle(Palette.itemText(isSelected: isSelected))
                 .lineLimit(1)
                 .padding(.horizontal, 30)
                 .frame(maxWidth: .infinity)
                 .frame(height: Metrics.tabHeight)
                 .contentShape(Capsule())
         }
-        .background(Capsule().fill(isSelected ? Palette.tabSelected : isHovered ? Palette.tabBarHovered : .clear))
+        .background(Capsule().fill(Palette.itemBackground(isSelected: isSelected, isHovered: isHovered)))
         .buttonStyle(.plain)
         .overlay(alignment: .leading) {
             closeButton
@@ -59,9 +58,9 @@ private struct TabPill: View {
                 .foregroundStyle(Palette.primaryText)
                 .frame(width: Metrics.tabCloseButtonSize, height: Metrics.tabCloseButtonSize)
         }
-        .background(Circle().fill(isCloseHovered ? Palette.tabCloseButton : .clear))
+        .background(Circle().fill(isCloseHovered ? Palette.iconButtonHovered : .clear))
         .buttonStyle(.plain)
         .accessibilityLabel("Close Tab")
-        .onHover{ isCloseHovered = $0 }
+        .onHover { isCloseHovered = $0 }
     }
 }

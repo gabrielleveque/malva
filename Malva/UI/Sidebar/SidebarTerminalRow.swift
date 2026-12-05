@@ -27,8 +27,7 @@ struct SidebarTerminalRow: View {
                 } else {
                     Text(terminal.name)
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(isSelected ? .white : .gray)
-                        .foregroundStyle(Palette.primaryText)
+                        .foregroundStyle(Palette.itemText(isSelected: isSelected))
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
@@ -38,7 +37,7 @@ struct SidebarTerminalRow: View {
                                 .font(.system(size: 10, weight: .medium))
                                 .foregroundStyle(Palette.rowIcon)
                                 .frame(width: 24, height: 24)
-                                .background(Circle().fill(isCloseBtnHovered ? Palette.rowCloseButton : .clear))
+                                .background(Circle().fill(isCloseBtnHovered ? Palette.iconButtonHovered : .clear))
                                 .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
@@ -52,7 +51,7 @@ struct SidebarTerminalRow: View {
             .frame(height: Metrics.rowHeight)
             .background(
                 RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
-                    .fill(isSelected ? Palette.rowSelected : .clear)
+                    .fill(Palette.itemBackground(isSelected: isSelected, isHovered: isHovered))
             )
             .contentShape(Rectangle())
         }
@@ -108,9 +107,10 @@ struct SidebarTerminalRow: View {
     }
 }
 
-
 /// The "L" shaped line that links a terminal to its project.
 private struct TreeConnector: Shape {
+    private
+
     func path(in rect: CGRect) -> Path {
         let radius: CGFloat = 3
         var path = Path()
