@@ -61,7 +61,7 @@ struct SidebarTerminalRow: View {
             Button("Rename Tab") {
                 startRenaming()
             }
-
+            Divider()
             Button("Close Tab") {
                 closeTerminal()
             }
@@ -109,8 +109,6 @@ struct SidebarTerminalRow: View {
 
 /// The "L" shaped line that links a terminal to its project.
 private struct TreeConnector: Shape {
-    private
-
     func path(in rect: CGRect) -> Path {
         let radius: CGFloat = 3
         var path = Path()

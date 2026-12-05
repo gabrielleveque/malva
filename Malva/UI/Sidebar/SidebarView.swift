@@ -4,6 +4,8 @@ import SwiftUI
 struct SidebarView: View {
     @Environment(WorkspaceStore.self) private var store
 
+    @State private var isNewProjectBtnHovered = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack {
@@ -21,6 +23,8 @@ struct SidebarView: View {
                 }
             }
             .scrollIndicators(.never)
+            Spacer()
+            newProjectButton
         }
         .padding(Metrics.sidebarPadding)
         .frame(width: Metrics.sidebarWidth)
@@ -42,5 +46,32 @@ struct SidebarView: View {
                 )
             }
         }
+    }
+
+    private var newProjectButton: some View {
+        Button(action: openFolder) {
+            Label("New Project", systemImage: "plus")
+        }
+        .font(.system(size: 13, weight: .semibold))
+        .foregroundStyle(Palette.primaryText)
+        .frame(maxWidth: .infinity)
+        .frame(height: Metrics.rowHeight)
+        .background(
+            RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
+                .fill(isNewProjectBtnHovered ? Palette.itemHovered : Palette.roundButtonFill)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
+                .strokeBorder(Palette.roundButtonBorder)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: Metrics.rowCornerRadius))
+        .buttonStyle(.plain)
+        .onHover { isNewProjectBtnHovered = $0 }
+        .help("New Project")
+        .accessibilityLabel("New Project")
+    }
+
+    private func openFolder() {
+        FolderPicker.chooseFolder().map(store.openFolder)
     }
 }
