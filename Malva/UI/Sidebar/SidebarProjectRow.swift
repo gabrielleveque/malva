@@ -51,7 +51,7 @@ struct SidebarProjectRow: View {
                 store.addTerminal(to: project.id)
             }
             Divider()
-            Button("Remove Folder", role: .destructive) {
+            Button("Remove Project", role: .destructive) {
                 store.removeProject(project.id)
             }
         }

@@ -4,7 +4,7 @@ import SwiftUI
 struct SidebarView: View {
     @Environment(WorkspaceStore.self) private var store
 
-    @State private var isNewProjectBtnHovered = false
+    @State private var isAddProjectButtonHovered = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -24,7 +24,7 @@ struct SidebarView: View {
             }
             .scrollIndicators(.never)
             Spacer()
-            newProjectButton
+            addProjectButton
         }
         .padding(Metrics.sidebarPadding)
         .frame(width: Metrics.sidebarWidth)
@@ -48,9 +48,9 @@ struct SidebarView: View {
         }
     }
 
-    private var newProjectButton: some View {
+    private var addProjectButton: some View {
         Button(action: openFolder) {
-            Label("New Project", systemImage: "plus")
+            Label("Add Project…", systemImage: "plus")
         }
         .font(.system(size: 13, weight: .semibold))
         .foregroundStyle(Palette.primaryText)
@@ -58,7 +58,7 @@ struct SidebarView: View {
         .frame(height: Metrics.rowHeight)
         .background(
             RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
-                .fill(isNewProjectBtnHovered ? Palette.itemHovered : Palette.roundButtonFill)
+                .fill(isAddProjectButtonHovered ? Palette.itemHovered : Palette.roundButtonFill)
         )
         .overlay(
             RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
@@ -66,9 +66,9 @@ struct SidebarView: View {
         )
         .contentShape(RoundedRectangle(cornerRadius: Metrics.rowCornerRadius))
         .buttonStyle(.plain)
-        .onHover { isNewProjectBtnHovered = $0 }
-        .help("New Project")
-        .accessibilityLabel("New Project")
+        .onHover { isAddProjectButtonHovered = $0 }
+        .help("Add Project…")
+        .accessibilityLabel("Add Project…")
     }
 
     private func openFolder() {

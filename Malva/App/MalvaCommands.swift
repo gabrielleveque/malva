@@ -13,7 +13,7 @@ struct MalvaCommands: Commands {
             .keyboardShortcut("t")
             .disabled(store.workspace.selection == nil)
 
-            Button("Open Folder…") {
+            Button("Add Project…") {
                 FolderPicker.chooseFolder().map(store.openFolder)
             }
             .keyboardShortcut("o")

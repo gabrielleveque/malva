@@ -11,11 +11,11 @@ struct TerminalArea: View {
             if let project = workspace.selectedProject, let terminal = workspace.selectedTerminal {
                 TerminalContainer(terminalID: terminal.id, workingDirectory: project.path, sessions: sessions)
             } else if let project = workspace.selectedProject {
-                emptyState("No terminal is open in \(project.name).", action: "New Tab") {
+                emptyState("No tab is open in \(project.name).", action: "New Tab") {
                     store.addTerminal(to: project.id)
                 }
             } else {
-                emptyState("Open a folder to start.", action: "Open Folder…") {
+                emptyState("Add a project to start.", action: "Add Project…") {
                     FolderPicker.chooseFolder().map(store.openFolder)
                 }
             }
