@@ -9,6 +9,7 @@ struct SidebarProjectRow: View {
     @State private var isPlusBtnHovered = false
 
     @State private var isRenaming = false
+    @State private var isEditingStartupConfiguration = false
 
     var body: some View {
         Button {
@@ -45,21 +46,30 @@ struct SidebarProjectRow: View {
             .font(.system(size: 13, weight: .medium))
             .foregroundStyle(Palette.rowIcon)
             .padding(.leading, 8)
+            .padding(.trailing, 4)
             .frame(height: Metrics.rowHeight)
             .contentShape(Rectangle())
         }
+        .background(RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
+                    .fill(Palette.itemBackground(isHovered: isHovered)))
         .buttonStyle(.plain)
         .contextMenu {
             Button("New Tab") {
                 store.addTerminal(to: project.id)
             }
+            Button("Startup Configuration") {
+                isEditingStartupConfiguration = true
+            }
             Divider()
-            Button("Rename Project") {
+            Button("Rename") {
                 isRenaming = true
             }
-            Button("Remove Project", role: .destructive) {
+            Button("Remove") {
                 store.removeProject(project.id)
             }
+        }
+        .sheet(isPresented: $isEditingStartupConfiguration) {
+            StartupConfigurationSheet(project: project)
         }
         .onHover { isHovered = $0 }
     }

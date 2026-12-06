@@ -24,6 +24,14 @@ final class WorkspaceStore {
         update { $0.openFolder(folder) }
     }
 
+    func startProject(_ projectID: Project.ID) {
+        update { $0.startProject(projectID) }
+    }
+
+    func stopProject(_ projectID: Project.ID) {
+        update { $0.stopProject(projectID) }
+    }
+
     func removeProject(_ projectID: Project.ID) {
         update { $0.removeProject(projectID) }
     }
@@ -43,6 +51,10 @@ final class WorkspaceStore {
 
     func renameTerminal(_ terminalID: Terminal.ID, name: String) {
         update { $0.renameTerminal(terminalID, name: name) }
+    }
+
+    func setTerminals(_ terminals: [Terminal], of projectID: Project.ID) {
+        update { $0.setTerminals(terminals, of: projectID) }
     }
 
     func closeTerminal(_ terminalID: Terminal.ID) {

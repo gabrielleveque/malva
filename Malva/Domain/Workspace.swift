@@ -86,6 +86,25 @@ struct Workspace: Codable, Equatable {
         projects[projectIndex].terminals[index].rename(name)
     }
 
+    /// Replaces the terminals of a project, in their new order.
+    ///
+    /// A terminal with a blank name gets the default name. When the selected
+    /// terminal of this project is gone, its first terminal is selected.
+    mutating func setTerminals(_ terminals: [Terminal], of projectID: Project.ID) {
+        guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        projects[index].terminals = terminals.map { terminal in
+            var terminal = terminal
+            if terminal.name.trimmingCharacters(in: .whitespaces).isEmpty {
+                terminal.name = Terminal.defaultName
+            }
+            return terminal
+        }
+
+        if selection?.projectID == projectID, !terminals.contains(where: { $0.id == selection?.terminalID }) {
+            selection?.terminalID = terminals.first?.id
+        }
+    }
+
     /// Removes a terminal.
     ///
     /// When it was the selected terminal, the selection moves to the terminal on

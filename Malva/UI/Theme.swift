@@ -28,13 +28,13 @@ enum Palette {
 
     /// The background of a terminal, as a tab and as a sidebar row: the
     /// selection wins over the hover.
-    static func itemBackground(isSelected: Bool, isHovered: Bool) -> Color {
+    static func itemBackground(isSelected: Bool = false, isHovered: Bool = false) -> Color {
         if isSelected { return itemSelected }
         return isHovered ? itemHovered : .clear
     }
 
     /// The color of a terminal's name, as a tab and as a sidebar row.
-    static func itemText(isSelected: Bool) -> Color {
+    static func itemText(isSelected: Bool = false) -> Color {
         isSelected ? primaryText : secondaryText
     }
 }

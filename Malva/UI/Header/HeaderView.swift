@@ -13,6 +13,7 @@ struct HeaderView: View {
                         .padding(.leading, Metrics.trafficLightsWidth)
                 }
                 if let project = store.workspace.selectedProject {
+                    ProjectStatusButton(project: project)
                     title(of: project)
                     Spacer(minLength: 0)
                     TabBar(project: project, selectedTerminalID: store.workspace.selection?.terminalID)

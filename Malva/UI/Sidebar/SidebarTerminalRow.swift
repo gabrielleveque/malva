@@ -53,10 +53,10 @@ struct SidebarTerminalRow: View {
         .buttonStyle(.plain)
         .contextMenu {
             Divider()
-            Button("Rename Tab") {
+            Button("Rename") {
                 isRenaming = true
             }
-            Button("Close Tab") {
+            Button("Close") {
                 closeTerminal()
             }
         }
