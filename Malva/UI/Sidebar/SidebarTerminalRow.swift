@@ -52,10 +52,10 @@ struct SidebarTerminalRow: View {
         .onHover { isHovered = $0 }
         .buttonStyle(.plain)
         .contextMenu {
+            Divider()
             Button("Rename Tab") {
                 isRenaming = true
             }
-            Divider()
             Button("Close Tab") {
                 closeTerminal()
             }

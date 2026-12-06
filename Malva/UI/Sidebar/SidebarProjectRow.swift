@@ -53,10 +53,10 @@ struct SidebarProjectRow: View {
             Button("New Tab") {
                 store.addTerminal(to: project.id)
             }
+            Divider()
             Button("Rename Project") {
                 isRenaming = true
             }
-            Divider()
             Button("Remove Project", role: .destructive) {
                 store.removeProject(project.id)
             }

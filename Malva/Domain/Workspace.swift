@@ -39,6 +39,18 @@ struct Workspace: Codable, Equatable {
         addTerminal(to: projects[projects.count - 1].id)
     }
 
+    /// Start a project.
+    mutating func startProject(_ projectID: Project.ID) {
+        guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        projects[index].status = Project.Status.starting
+    }
+
+    /// Stop a project.
+    mutating func stopProject(_ projectID: Project.ID) {
+        guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
+        projects[index].status = Project.Status.stopping
+    }
+
     /// Removes a project and all of its terminals.
     mutating func removeProject(_ projectID: Project.ID) {
         projects.removeAll { $0.id == projectID }

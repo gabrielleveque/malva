@@ -50,25 +50,25 @@ struct SidebarView: View {
 
     private var addProjectButton: some View {
         Button(action: openFolder) {
-            Label("Add Project…", systemImage: "plus")
+            Label("Add Project", systemImage: "plus")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Palette.primaryText)
+                .frame(maxWidth: .infinity)
+                .frame(height: Metrics.rowHeight)
+                .background(
+                    RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
+                        .fill(isAddProjectButtonHovered ? Palette.itemHovered : Palette.roundButtonFill)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
+                        .strokeBorder(Palette.roundButtonBorder)
+                )
+                .contentShape(RoundedRectangle(cornerRadius: Metrics.rowCornerRadius))
         }
-        .font(.system(size: 13, weight: .semibold))
-        .foregroundStyle(Palette.primaryText)
-        .frame(maxWidth: .infinity)
-        .frame(height: Metrics.rowHeight)
-        .background(
-            RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
-                .fill(isAddProjectButtonHovered ? Palette.itemHovered : Palette.roundButtonFill)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
-                .strokeBorder(Palette.roundButtonBorder)
-        )
-        .contentShape(RoundedRectangle(cornerRadius: Metrics.rowCornerRadius))
         .buttonStyle(.plain)
         .onHover { isAddProjectButtonHovered = $0 }
-        .help("Add Project…")
-        .accessibilityLabel("Add Project…")
+        .help("Add Project")
+        .accessibilityLabel("Add Project")
     }
 
     private func openFolder() {
