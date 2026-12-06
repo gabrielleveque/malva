@@ -17,7 +17,7 @@ final class GhosttyRuntime {
 
     /// The runtime of the app, for the C callbacks, which cannot capture context.
     private static var current: GhosttyRuntime?
-    private var notificationTokens: [NSObjectProtocol] = []
+    private var notificationTokens: [any NSObjectProtocol] = []
 
     /// Starts libghostty.
     ///
@@ -113,11 +113,4 @@ final class GhosttyRuntime {
             }
         )
     }
-}
-
-/// The reasons libghostty can fail to start.
-enum GhosttyError: Error {
-    case initializationFailed
-    case configurationFailed
-    case appCreationFailed
 }

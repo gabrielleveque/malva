@@ -39,16 +39,16 @@ struct Workspace: Codable, Equatable {
         addTerminal(to: projects[projects.count - 1].id)
     }
 
-    /// Start a project.
+    /// Marks a project as starting its startup scripts.
     mutating func startProject(_ projectID: Project.ID) {
         guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
-        projects[index].status = Project.Status.starting
+        projects[index].status = .starting
     }
 
-    /// Stop a project.
+    /// Marks a project as stopping its startup scripts.
     mutating func stopProject(_ projectID: Project.ID) {
         guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
-        projects[index].status = Project.Status.stopping
+        projects[index].status = .stopping
     }
 
     /// Removes a project and all of its terminals.
@@ -77,13 +77,13 @@ struct Workspace: Codable, Equatable {
         projects[index].name = name
     }
 
-    /// Rename a terminal
+    /// Renames a terminal.
     mutating func renameTerminal(_ terminalID: Terminal.ID, name: String) {
         guard let projectIndex = projects.firstIndex(where: { $0.terminals.contains { $0.id == terminalID } }),
-            let index = projects[projectIndex].terminals.firstIndex(where: { $0.id == terminalID })
+              let index = projects[projectIndex].terminals.firstIndex(where: { $0.id == terminalID })
         else { return }
 
-        projects[projectIndex].terminals[index].rename(name)
+        projects[projectIndex].terminals[index].name = name
     }
 
     /// Replaces the terminals of a project, in their new order.

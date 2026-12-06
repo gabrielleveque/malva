@@ -6,9 +6,8 @@ struct SidebarTerminalRow: View {
     let terminal: Terminal
     let isSelected: Bool
 
-    @State private var isRenaming = false
     @State private var isHovered = false
-    @State private var isCloseBtnHovered = false
+    @State private var isRenaming = false
 
     var body: some View {
         Button {
@@ -25,19 +24,10 @@ struct SidebarTerminalRow: View {
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Palette.itemText(isSelected: isSelected))
                 Spacer(minLength: 0)
-                if isHovered && !isRenaming {
-                    Button(action: closeTerminal) {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 10, weight: .medium))
-                                .foregroundStyle(Palette.rowIcon)
-                                .frame(width: 24, height: 24)
-                                .background(Circle().fill(isCloseBtnHovered ? Palette.iconButtonHovered : .clear))
-                                .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .onHover { isCloseBtnHovered = $0 }
-                    .help("Close Tab")
-                    .accessibilityLabel("Close Tab")
+                if isHovered, !isRenaming {
+                    HoverIconButton("Close Tab", systemImage: "xmark", action: closeTerminal)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(Palette.rowIcon)
                 }
             }
             .padding(.leading, Metrics.childIndent)
@@ -52,13 +42,10 @@ struct SidebarTerminalRow: View {
         .onHover { isHovered = $0 }
         .buttonStyle(.plain)
         .contextMenu {
-            Divider()
             Button("Rename") {
                 isRenaming = true
             }
-            Button("Close") {
-                closeTerminal()
-            }
+            Button("Close", action: closeTerminal)
         }
     }
 

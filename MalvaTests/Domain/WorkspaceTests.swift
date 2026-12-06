@@ -6,11 +6,11 @@ struct WorkspaceTests {
     private let folder = URL(filePath: "/Users/me/chiffra")
 
     @Test
-    func terminalNamesCountUpFromZsh() {
-        #expect(Terminal.nextName(avoiding: []) == "zsh")
-        #expect(Terminal.nextName(avoiding: ["zsh"]) == "zsh 2")
-        #expect(Terminal.nextName(avoiding: ["zsh", "zsh 2"]) == "zsh 3")
-        #expect(Terminal.nextName(avoiding: ["zsh 2"]) == "zsh")
+    func newTerminalsTakeTheDefaultName() throws {
+        let workspace = workspaceWithTerminals(count: 2)
+
+        let project = try #require(workspace.selectedProject)
+        #expect(project.terminals.map(\.name) == [Terminal.defaultName, Terminal.defaultName])
     }
 
     @Test
@@ -36,12 +36,12 @@ struct WorkspaceTests {
     @Test
     func closingTheSelectedTerminalSelectsTheOneOnItsLeft() throws {
         var workspace = workspaceWithTerminals(count: 3)
-        let names = try #require(workspace.selectedProject).terminals
-        workspace.selectTerminal(names[1].id)
+        let terminals = try #require(workspace.selectedProject).terminals
+        workspace.selectTerminal(terminals[1].id)
 
-        workspace.closeTerminal(names[1].id)
+        workspace.closeTerminal(terminals[1].id)
 
-        #expect(workspace.selectedTerminal?.id == names[0].id)
+        #expect(workspace.selectedTerminal?.id == terminals[0].id)
     }
 
     @Test

@@ -1,4 +1,5 @@
 import AppKit
+import Carbon.HIToolbox
 import GhosttyKit
 
 /// Translates AppKit input events into the input types of libghostty.
@@ -37,12 +38,12 @@ enum GhosttyInput {
     /// Whether a `flagsChanged` event is the press of its modifier key, not its release.
     static func isModifierPress(_ event: NSEvent) -> Bool {
         let flags = event.modifierFlags
-        switch event.keyCode {
-        case 56, 60: return flags.contains(.shift)
-        case 58, 61: return flags.contains(.option)
-        case 59, 62: return flags.contains(.control)
-        case 54, 55: return flags.contains(.command)
-        case 57: return flags.contains(.capsLock)
+        switch Int(event.keyCode) {
+        case kVK_Shift, kVK_RightShift: return flags.contains(.shift)
+        case kVK_Option, kVK_RightOption: return flags.contains(.option)
+        case kVK_Control, kVK_RightControl: return flags.contains(.control)
+        case kVK_Command, kVK_RightCommand: return flags.contains(.command)
+        case kVK_CapsLock: return flags.contains(.capsLock)
         default: return false
         }
     }

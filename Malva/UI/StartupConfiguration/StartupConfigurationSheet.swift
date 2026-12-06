@@ -5,6 +5,11 @@ import SwiftUI
 /// The sheet edits a copy of the project's terminals: nothing changes in the
 /// window until Save.
 struct StartupConfigurationSheet: View {
+    /// Which of the selected terminal's scripts the editor shows.
+    private enum Script {
+        case start, stop
+    }
+
     @Environment(WorkspaceStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     let project: Project
@@ -12,12 +17,6 @@ struct StartupConfigurationSheet: View {
     @State private var draft: [Terminal] = []
     @State private var selectedTerminalID: Terminal.ID?
     @State private var shownScript = Script.start
-    @State private var isAddHovered = false
-
-    /// Which of the selected terminal's scripts the editor shows.
-    private enum Script {
-        case start, stop
-    }
 
     private var selectedIndex: Int? {
         draft.firstIndex { $0.id == selectedTerminalID }
@@ -49,10 +48,13 @@ struct StartupConfigurationSheet: View {
             Text("\(project.name) Startup")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Palette.primaryText)
-            Text("On \(Image(systemName: "play.fill")), the start scripts run in tab order. On \(Image(systemName: "stop.fill")), the stop scripts run in reverse order.")
-                .font(.system(size: 12))
-                .foregroundStyle(Palette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
+            Text("""
+            On \(Image(systemName: "play.fill")), the start scripts run in tab order. \
+            On \(Image(systemName: "stop.fill")), the stop scripts run in reverse order.
+            """)
+            .font(.system(size: 12))
+            .foregroundStyle(Palette.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -87,8 +89,8 @@ struct StartupConfigurationSheet: View {
                 StartupTerminalTab(
                     name: terminal.name,
                     isSelected: terminal.id == selectedTerminalID,
-                    select: { selectedTerminalID = terminal.id },
-                    remove: { removeTerminal(terminal.id) }
+                    onSelect: { selectedTerminalID = terminal.id },
+                    onRemove: { removeTerminal(terminal.id) }
                 )
             }
             addTerminalButton
@@ -97,18 +99,9 @@ struct StartupConfigurationSheet: View {
     }
 
     private var addTerminalButton: some View {
-        Button(action: addTerminal) {
-            Image(systemName: "plus")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(Palette.rowIcon)
-                .frame(width: 26, height: 26)
-                .background(Circle().fill(isAddHovered ? Palette.iconButtonHovered : .clear))
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .onHover { isAddHovered = $0 }
-        .help("Add Terminal")
-        .accessibilityLabel("Add Terminal")
+        HoverIconButton("Add Terminal", systemImage: "plus", diameter: 26, action: addTerminal)
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(Palette.rowIcon)
     }
 
     private func terminalSettings(_ index: Int) -> some View {

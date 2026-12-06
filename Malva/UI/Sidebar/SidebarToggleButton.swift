@@ -5,10 +5,7 @@ struct SidebarToggleButton: View {
     @AppStorage(StorageKey.isSidebarVisible) private var isSidebarVisible = true
 
     var body: some View {
-        RoundIconButton(
-            systemImage: "sidebar.left",
-            label: isSidebarVisible ? "Hide Sidebar" : "Show Sidebar"
-        ) {
+        RoundIconButton(isSidebarVisible ? "Hide Sidebar" : "Show Sidebar", systemImage: "sidebar.left") {
             isSidebarVisible.toggle()
         }
     }

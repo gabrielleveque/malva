@@ -18,7 +18,7 @@ struct HeaderView: View {
                     Spacer(minLength: 0)
                     TabBar(project: project, selectedTerminalID: store.workspace.selection?.terminalID)
                         .frame(maxWidth: geometry.size.width / 2)
-                    RoundIconButton(systemImage: "plus", label: "New Tab") {
+                    RoundIconButton("New Tab", systemImage: "plus") {
                         store.addTerminal(to: project.id)
                     }
                     .padding(.leading, -6)

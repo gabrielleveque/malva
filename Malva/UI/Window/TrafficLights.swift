@@ -9,7 +9,7 @@ import AppKit
 @MainActor
 final class TrafficLights {
     private weak var window: NSWindow?
-    private var observers: [NSObjectProtocol] = []
+    private var observers: [any NSObjectProtocol] = []
 
     /// The horizontal position of the close button and the space between two buttons.
     private let leading: CGFloat = 18

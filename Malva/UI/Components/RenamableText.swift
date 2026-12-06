@@ -38,7 +38,7 @@ struct RenamableText: View {
     private var field: some View {
         TextField("Name", text: $draft)
             .focused($isFieldFocused)
-            .disableAutocorrection(true)
+            .autocorrectionDisabled()
             .border(.secondary)
             .onAppear {
                 draft = text

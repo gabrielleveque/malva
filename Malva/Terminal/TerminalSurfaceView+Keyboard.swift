@@ -1,13 +1,13 @@
 import AppKit
 import GhosttyKit
 
-/// Keyboard input and input methods.
+/// Keyboard input.
 ///
 /// A key press goes through `interpretKeyEvents` first, so macOS input methods
 /// (dead keys, accents, Japanese and Chinese input) can compose text. The text
-/// they commit arrives in `insertText` and is then sent to libghostty with the
-/// key that typed it.
-extension TerminalSurfaceView: @preconcurrency NSTextInputClient {
+/// they commit arrives in `insertText` (`TerminalSurfaceView+TextInput.swift`)
+/// and is then sent to libghostty with the key that typed it.
+extension TerminalSurfaceView {
     override func keyDown(with event: NSEvent) {
         guard let surface else { return super.keyDown(with: event) }
         let action = event.isARepeat ? GHOSTTY_ACTION_REPEAT : GHOSTTY_ACTION_PRESS
@@ -70,65 +70,6 @@ extension TerminalSurfaceView: @preconcurrency NSTextInputClient {
 
     override func doCommand(by _: Selector) {}
 
-    func insertText(_ string: Any, replacementRange _: NSRange) {
-        let text = Self.plainString(string)
-        unmarkText()
-        if textTypedDuringKeyDown != nil {
-            textTypedDuringKeyDown?.append(text)
-        } else if let surface {
-            ghostty_surface_text(surface, text, UInt(text.utf8.count))
-        }
-    }
-
-    func setMarkedText(_ string: Any, selectedRange _: NSRange, replacementRange _: NSRange) {
-        let text = Self.plainString(string)
-        markedText = NSMutableAttributedString(string: text)
-        guard let surface else { return }
-        ghostty_surface_preedit(surface, text, UInt(text.utf8.count))
-    }
-
-    func unmarkText() {
-        guard markedText.length > 0 else { return }
-        markedText = NSMutableAttributedString()
-        if let surface {
-            ghostty_surface_preedit(surface, nil, 0)
-        }
-    }
-
-    func hasMarkedText() -> Bool {
-        markedText.length > 0
-    }
-
-    func markedRange() -> NSRange {
-        hasMarkedText() ? NSRange(location: 0, length: markedText.length) : NSRange(location: NSNotFound, length: 0)
-    }
-
-    func selectedRange() -> NSRange {
-        NSRange(location: NSNotFound, length: 0)
-    }
-
-    func validAttributesForMarkedText() -> [NSAttributedString.Key] {
-        []
-    }
-
-    func attributedSubstring(forProposedRange _: NSRange, actualRange _: NSRangePointer?) -> NSAttributedString? {
-        nil
-    }
-
-    func characterIndex(for _: NSPoint) -> Int {
-        0
-    }
-
-    /// The screen rectangle of the cursor, where an input method shows its candidate window.
-    func firstRect(forCharacterRange _: NSRange, actualRange _: NSRangePointer?) -> NSRect {
-        guard let surface, let window else { return .zero }
-        var x = 0.0, y = 0.0, width = 0.0, height = 0.0
-        ghostty_surface_ime_point(surface, &x, &y, &width, &height)
-        let pointInView = NSPoint(x: x, y: bounds.height - y)
-        let pointOnScreen = window.convertPoint(toScreen: convert(pointInView, to: nil))
-        return NSRect(x: pointOnScreen.x, y: pointOnScreen.y, width: width, height: height)
-    }
-
     private func send(_ key: ghostty_input_key_s, text: String?, to surface: ghostty_surface_t) {
         guard let text else {
             _ = ghostty_surface_key(surface, key)
@@ -165,9 +106,5 @@ extension TerminalSurfaceView: @preconcurrency NSTextInputClient {
             isARepeat: event.isARepeat,
             keyCode: event.keyCode
         ) ?? event
-    }
-
-    private static func plainString(_ string: Any) -> String {
-        (string as? NSAttributedString)?.string ?? (string as? String) ?? ""
     }
 }

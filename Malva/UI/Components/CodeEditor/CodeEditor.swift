@@ -5,13 +5,14 @@ import SwiftUI
 /// without wrapping, so that each number stays in front of its line.
 ///
 /// SwiftUI's `TextEditor` can neither show line numbers nor stop wrapping, so
-/// this wraps an AppKit `NSTextView`.
+/// this wraps an AppKit `NSTextView`. The numbers are a ``LineNumberRuler``.
 struct CodeEditor: NSViewRepresentable {
-    @Binding var text: String
-
+    /// The font of the text and of the line numbers.
+    static let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
     /// Every line has this height, so a line number is at a known place.
-    fileprivate static let font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
-    fileprivate static let lineHeight: CGFloat = 20
+    static let lineHeight: CGFloat = 20
+
+    @Binding var text: String
 
     func makeCoordinator() -> Coordinator {
         Coordinator(text: $text)
@@ -23,7 +24,10 @@ struct CodeEditor: NSViewRepresentable {
         scrollView.hasHorizontalScroller = true
         scrollView.autohidesScrollers = true
 
-        let textView = scrollView.documentView as! NSTextView
+        guard let textView = scrollView.documentView as? NSTextView else {
+            assertionFailure("NSTextView.scrollableTextView() has no text view")
+            return scrollView
+        }
         textView.delegate = context.coordinator
         textView.isRichText = false
         textView.allowsUndo = true
@@ -75,7 +79,10 @@ struct CodeEditor: NSViewRepresentable {
         /// Replaces the whole text, as when another script is shown.
         func show(_ text: String, in textView: NSTextView) {
             textView.string = text
-            textView.textStorage?.setAttributes(textView.typingAttributes, range: NSRange(location: 0, length: (text as NSString).length))
+            textView.textStorage?.setAttributes(
+                textView.typingAttributes,
+                range: NSRange(location: 0, length: text.utf16.count)
+            )
             textView.enclosingScrollView?.verticalRulerView?.needsDisplay = true
         }
 
@@ -83,48 +90,6 @@ struct CodeEditor: NSViewRepresentable {
             guard let textView = notification.object as? NSTextView else { return }
             text.wrappedValue = textView.string
             textView.enclosingScrollView?.verticalRulerView?.needsDisplay = true
-        }
-    }
-}
-
-/// The line numbers on the left of a ``CodeEditor``. It numbers at least ten
-/// lines, so an empty script still looks like an editor.
-private final class LineNumberRuler: NSRulerView {
-    private static let minimumLineCount = 10
-
-    init(textView: NSTextView) {
-        super.init(scrollView: textView.enclosingScrollView, orientation: .verticalRuler)
-        clientView = textView
-        ruleThickness = 44
-    }
-
-    @available(*, unavailable)
-    required init(coder: NSCoder) {
-        fatalError("init(coder:) is not supported")
-    }
-
-    override func draw(_ dirtyRect: NSRect) {
-        drawHashMarksAndLabels(in: dirtyRect)
-    }
-
-    override func drawHashMarksAndLabels(in rect: NSRect) {
-        guard let textView = clientView as? NSTextView else { return }
-
-        let lineCount = max(textView.string.count { $0 == "\n" } + 1, Self.minimumLineCount)
-        let top = convert(NSPoint(x: 0, y: textView.textContainerInset.height), from: textView).y
-        let attributes: [NSAttributedString.Key: Any] = [
-            .font: CodeEditor.font,
-            .foregroundColor: NSColor(Palette.secondaryText),
-        ]
-
-        for line in 0 ..< lineCount {
-            let y = top + CGFloat(line) * CodeEditor.lineHeight
-            guard y + CodeEditor.lineHeight >= rect.minY else { continue }
-            guard y <= rect.maxY else { break }
-
-            let number = NSAttributedString(string: "\(line + 1)", attributes: attributes)
-            let size = number.size()
-            number.draw(at: NSPoint(x: ruleThickness - size.width - 8, y: y + CodeEditor.lineHeight - size.height))
         }
     }
 }

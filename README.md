@@ -8,7 +8,7 @@ Malva is a native macOS terminal built in Swift on libghostty, with a sidebar to
 
 ## Build
 
-Malva needs macOS 14 or later, Xcode and [mise](https://mise.jdx.dev).
+Malva needs macOS 26 or later, Xcode and [mise](https://mise.jdx.dev).
 
 ```bash
 mise install      # xcodegen, swiftformat, swiftlint, xcbeautify

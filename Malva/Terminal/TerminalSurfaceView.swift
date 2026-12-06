@@ -8,7 +8,8 @@ import GhosttyKit
 /// running while another terminal is on screen. The surface is created the
 /// first time the view is in a window with a size, and freed by `destroy()`.
 ///
-/// Keyboard input is in `TerminalSurfaceView+Keyboard.swift`, mouse input in
+/// Keyboard input is in `TerminalSurfaceView+Keyboard.swift`, input methods in
+/// `TerminalSurfaceView+TextInput.swift` and mouse input in
 /// `TerminalSurfaceView+Mouse.swift`.
 @MainActor
 final class TerminalSurfaceView: NSView {

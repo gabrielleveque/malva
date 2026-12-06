@@ -13,9 +13,9 @@ final class WorkspaceStore {
     /// Called with the terminals that an action removed.
     @ObservationIgnored var onTerminalsRemoved: (Set<Terminal.ID>) -> Void = { _ in }
 
-    @ObservationIgnored private let repository: WorkspaceRepository
+    @ObservationIgnored private let repository: any WorkspaceRepository
 
-    init(repository: WorkspaceRepository) {
+    init(repository: any WorkspaceRepository) {
         self.repository = repository
         workspace = repository.load()
     }

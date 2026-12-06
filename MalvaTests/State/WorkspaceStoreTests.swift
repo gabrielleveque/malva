@@ -28,15 +28,3 @@ struct WorkspaceStoreTests {
         #expect(removed == Set(project.terminals.map(\.id)))
     }
 }
-
-private final class InMemoryWorkspaceRepository: WorkspaceRepository {
-    var saved = Workspace()
-
-    func load() -> Workspace {
-        saved
-    }
-
-    func save(_ workspace: Workspace) {
-        saved = workspace
-    }
-}

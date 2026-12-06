@@ -1,31 +1,26 @@
 import SwiftUI
 
 /// The round 34 pt button of the design, with an SF Symbol in it.
+///
+/// Like SwiftUI's `Button(_:systemImage:action:)`, the title is not shown: it
+/// is the tooltip and the accessibility label.
 struct RoundIconButton: View {
-    let systemImage: String
-    let label: String
-    let action: () -> Void
+    private let title: String
+    private let systemImage: String
+    private let action: () -> Void
+
+    init(_ title: String, systemImage: String, action: @escaping () -> Void) {
+        self.title = title
+        self.systemImage = systemImage
+        self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
         }
-        .buttonStyle(RoundButtonStyle())
-        .help(label)
-        .accessibilityLabel(label)
-    }
-}
-
-/// The round 34 pt look of the design, for any label: an icon, a spinner…
-struct RoundButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 14, weight: .medium))
-            .foregroundStyle(Palette.primaryText)
-            .frame(width: Metrics.roundButtonSize, height: Metrics.roundButtonSize)
-            .background(Circle().fill(Palette.roundButtonFill))
-            .overlay(Circle().strokeBorder(Palette.roundButtonBorder))
-            .contentShape(Circle())
-            .opacity(configuration.isPressed ? 0.7 : 1)
+        .buttonStyle(.round)
+        .help(title)
+        .accessibilityLabel(title)
     }
 }

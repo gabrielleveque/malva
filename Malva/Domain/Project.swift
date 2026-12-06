@@ -7,6 +7,7 @@ struct Project: Identifiable, Codable, Equatable {
     var path: String
     var terminals: [Terminal]
     var isExpanded: Bool
+    /// Where the startup scripts are. It is not saved: a project is stopped at launch.
     var status: Status = .stopped
 
     private enum CodingKeys: String, CodingKey {
@@ -28,7 +29,7 @@ struct Project: Identifiable, Codable, Equatable {
 }
 
 extension Project {
-    /// The status of the project startup script.
+    /// Where the startup scripts of a project are.
     enum Status: Equatable {
         case stopping
         case stopped

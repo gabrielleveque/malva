@@ -4,10 +4,10 @@ import SwiftUI
 /// its close button.
 struct TabPill: View {
     @Environment(WorkspaceStore.self) private var store
-    @State private var isHovered = false
-    @State private var isCloseHovered = false
     let terminal: Terminal
     let isSelected: Bool
+
+    @State private var isHovered = false
 
     var body: some View {
         Button {
@@ -25,25 +25,14 @@ struct TabPill: View {
         .background(Capsule().fill(Palette.itemBackground(isSelected: isSelected, isHovered: isHovered)))
         .buttonStyle(.plain)
         .overlay(alignment: .leading) {
-            closeButton
-                .padding(.leading, 5)
-                .opacity(isHovered ? 1 : 0)
+            HoverIconButton("Close Tab", systemImage: "xmark", diameter: Metrics.tabCloseButtonSize) {
+                store.closeTerminal(terminal.id)
+            }
+            .font(.system(size: 9, weight: .bold))
+            .foregroundStyle(Palette.primaryText)
+            .padding(.leading, 5)
+            .opacity(isHovered ? 1 : 0)
         }
         .onHover { isHovered = $0 }
-    }
-
-    private var closeButton: some View {
-        Button {
-            store.closeTerminal(terminal.id)
-        } label: {
-            Image(systemName: "xmark")
-                .font(.system(size: 9, weight: .bold))
-                .foregroundStyle(Palette.primaryText)
-                .frame(width: Metrics.tabCloseButtonSize, height: Metrics.tabCloseButtonSize)
-        }
-        .background(Circle().fill(isCloseHovered ? Palette.iconButtonHovered : .clear))
-        .buttonStyle(.plain)
-        .accessibilityLabel("Close Tab")
-        .onHover { isCloseHovered = $0 }
     }
 }

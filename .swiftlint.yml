@@ -11,7 +11,7 @@ opt_in_rules:
   - empty_count
   - first_where
   - sorted_imports
-  - conditional_returns_on_newline
+  - one_declaration_per_file
 
 line_length: 120
 identifier_name:

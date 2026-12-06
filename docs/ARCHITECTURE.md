@@ -43,13 +43,15 @@ easy to read and to test (`MalvaTests/WorkspaceTests.swift`):
 - `Workspace`: the list of projects and the selection. Its `mutating`
   functions are every change the app can make: open a folder, add or close a
   terminal, select, open or close a project in the sidebar.
-- `Project`: a folder path and its terminals.
-- `Terminal`: an ID and a name (`zsh`, `zsh 2`, ...).
+- `Project`: a folder path, its terminals, and the status of its startup
+  scripts (`Project.Status`, not saved).
+- `Terminal`: an ID, a name (`zsh` by default), and the scripts it types when
+  its project starts and stops.
 
 ### Persistence (`Malva/Persistence`)
 
-`WorkspaceRepository` loads and saves a `Workspace`. `FileWorkspaceRepository`
-writes `~/Library/Application Support/Malva/workspace.json`. Only the layout
+The `WorkspaceRepository` protocol loads and saves a `Workspace`.
+`FileWorkspaceRepository` writes `~/Library/Application Support/Malva/workspace.json`. Only the layout
 is saved: shells end when Malva quits, and each terminal starts a new shell at
 the next launch.
 
@@ -65,7 +67,8 @@ The only code that knows libghostty's app-level API:
 
 - `GhosttyRuntime` starts libghostty (`ghostty_init`, `ghostty_app_new`),
   loads the configuration and runs its event loop (`ghostty_app_tick`, when
-  libghostty asks for it through the wakeup callback).
+  libghostty asks for it through the wakeup callback). It throws a
+  `GhosttyError` when libghostty cannot start.
 - `GhosttyInput` translates AppKit events (`NSEvent`) to libghostty input.
 - `GhosttyClipboard` connects copy and paste to the macOS pasteboard.
 - `SurfaceAddress` carries a surface's pointer from a libghostty thread to
@@ -78,8 +81,8 @@ and padding), then the user's own Ghostty configuration, which wins.
 
 - `TerminalSurfaceView` is an `NSView` that hosts one libghostty *surface*.
   libghostty starts the shell in the project folder and draws into the view's
-  layer. The view sends it the keyboard (`+Keyboard`), the mouse (`+Mouse`),
-  its size and its focus.
+  layer. The view sends it the keyboard (`+Keyboard`), the text of input
+  methods (`+TextInput`), the mouse (`+Mouse`), its size and its focus.
 - `TerminalSessions` keeps one view for each terminal. A surface lives as long
   as its view, and SwiftUI can rebuild views at any time, so the views live
   here and not in SwiftUI. That is why a background tab keeps its shell.
@@ -88,11 +91,20 @@ and padding), then the user's own Ghostty configuration, which wins.
 
 ### UI (`Malva/UI`)
 
-SwiftUI views that follow the design spec. `Theme.swift` holds its colors and
-sizes. `WindowChrome` sets the window settings that SwiftUI cannot set, and
-`TrafficLights` moves the close, minimize and zoom buttons so they line up
-with the header. The window has no `NSToolbar`: with one, the title bar covers
-the top of the SwiftUI content and hides the header.
+SwiftUI views that follow the design spec:
+
+- `MainView` and `TerminalArea` lay out the window. `Sidebar/`, `Header/` and
+  `StartupConfiguration/` hold the views of each part.
+- `Components/` holds the views that more than one part uses, such as
+  `RoundIconButton`, `HoverIconButton`, `RenamableText` and `CodeEditor`.
+  They are styled from outside, like SwiftUI's own views.
+- `Theme/` holds the colors (`Palette`) and sizes (`Metrics`) of the design.
+- `Window/`: `WindowChrome` sets the window settings that SwiftUI cannot set,
+  and `TrafficLights` moves the close, minimize and zoom buttons so they line
+  up with the header. The window has no `NSToolbar`: with one, the title bar
+  covers the top of the SwiftUI content and hides the header.
+- `Support/`: `FolderPicker` (the open panel) and `StorageKey` (the user
+  defaults keys of `@AppStorage`).
 
 ### App (`Malva/App`)
 
@@ -106,6 +118,22 @@ the top of the SwiftUI content and hides the header.
 `MalvaCommands` is the menu bar and its shortcuts. Menu shortcuts win over
 libghostty's keybindings (`TerminalSurfaceView.performKeyEquivalent`).
 
+## Conventions
+
+- One type per file, named after the type (`SidebarView.swift`). An extension
+  that adds a feature or a conformance to a type is named
+  `Type+Feature.swift` (`TerminalSurfaceView+Mouse.swift`, `Color+Hex.swift`).
+  SwiftLint checks it (`one_declaration_per_file`).
+- The folders follow the layers above, then the parts of the window.
+  `MalvaTests` follows the folders of `Malva`.
+- A view's callbacks are named `onSomething` (`onRename`, `onSelect`), and a
+  button that only shows an icon takes a title for its tooltip and
+  accessibility label, like `Button(_:systemImage:action:)`.
+- Existential types are written with `any` (`any WorkspaceRepository`). The
+  compiler checks it (`ExistentialAny` in `project.yml`).
+- `mise run format` and `mise run lint` apply `.swiftformat` and
+  `.swiftlint.yml`.
+
 ## Life of a keystroke
 
 1. AppKit sends `keyDown` to the `TerminalSurfaceView` that has the focus.
@@ -117,7 +145,7 @@ libghostty's keybindings (`TerminalSurfaceView.performKeyEquivalent`).
 ## Life of a new tab
 
 1. The `+` button calls `WorkspaceStore.addTerminal(to:)`.
-2. `Workspace.addTerminal` adds a `Terminal` named `zsh 2` and selects it.
+2. `Workspace.addTerminal` adds a `Terminal` named `zsh` and selects it.
 3. The store saves the workspace, and SwiftUI draws the new tab.
 4. `TerminalArea` shows a `TerminalContainer` for the new terminal, which asks
    `TerminalSessions` for its view.

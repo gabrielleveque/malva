@@ -6,8 +6,6 @@ struct SidebarProjectRow: View {
     let project: Project
 
     @State private var isHovered = false
-    @State private var isPlusBtnHovered = false
-
     @State private var isRenaming = false
     @State private var isEditingStartupConfiguration = false
 
@@ -28,19 +26,10 @@ struct SidebarProjectRow: View {
 
                 Spacer(minLength: 0)
 
-                if isHovered && !isRenaming {
-                    Button(action: addTerminal) {
-                        Image(systemName: "plus")
-                            .font(.system(size: 13, weight: .medium))
-                            .foregroundStyle(Palette.rowIcon)
-                            .frame(width: 24, height: 24)
-                            .background(Circle().fill(isPlusBtnHovered ? Palette.iconButtonHovered : .clear))
-                            .contentShape(Circle())
-                    }
-                    .buttonStyle(.plain)
-                    .onHover { isPlusBtnHovered = $0 }
-                    .help("New Tab")
-                    .accessibilityLabel("New Tab")
+                if isHovered, !isRenaming {
+                    HoverIconButton("New Tab", systemImage: "plus", action: addTerminal)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Palette.rowIcon)
                 }
             }
             .font(.system(size: 13, weight: .medium))
@@ -50,13 +39,13 @@ struct SidebarProjectRow: View {
             .frame(height: Metrics.rowHeight)
             .contentShape(Rectangle())
         }
-        .background(RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
-                    .fill(Palette.itemBackground(isHovered: isHovered)))
+        .background(
+            RoundedRectangle(cornerRadius: Metrics.rowCornerRadius)
+                .fill(Palette.itemBackground(isHovered: isHovered))
+        )
         .buttonStyle(.plain)
         .contextMenu {
-            Button("New Tab") {
-                store.addTerminal(to: project.id)
-            }
+            Button("New Tab", action: addTerminal)
             Button("Startup Configuration") {
                 isEditingStartupConfiguration = true
             }
