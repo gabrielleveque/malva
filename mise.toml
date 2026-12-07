@@ -34,3 +34,11 @@ run = "swiftformat ."
 [tasks.lint]
 description = "Lint the Swift sources"
 run = "swiftlint lint --fix --quiet"
+
+[tasks.install]
+description = "Build the Release app and copy it to /Applications"
+depends = ["generate"]
+run = [
+  "set -o pipefail && xcodebuild -project Malva.xcodeproj -scheme Malva -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath build build | xcbeautify --quiet",
+  "ditto build/Build/Products/Release/Malva.app /Applications/Malva.app",
+]

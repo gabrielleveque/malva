@@ -130,4 +130,17 @@ struct Workspace: Codable, Equatable {
         guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
         projects[index].isExpanded.toggle()
     }
+
+    mutating func swipeTerminal(in project: Project, to direction: SwipeDirection) {
+        guard let index = project.terminals.firstIndex(where: { $0.id == selection?.terminalID }) else { return }
+
+        switch direction {
+        case .left:
+            if index + 1 >= project.terminals.count { return }
+            selection?.terminalID = project.terminals[index + 1].id
+        case .right:
+            if index - 1 < 0 { return }
+            selection?.terminalID = project.terminals[index - 1].id
+        }
+    }
 }

@@ -70,6 +70,10 @@ final class WorkspaceStore {
         update { $0.toggleExpansion(of: projectID) }
     }
 
+    func swipeTerminal(in project: Project, to direction: SwipeDirection) {
+        update { $0.swipeTerminal(in: project, to: direction) }
+    }
+
     /// Applies `change` to the workspace, saves it, and reports the terminals it removed.
     private func update(_ change: (inout Workspace) -> Void) {
         let terminalsBefore = workspace.terminalIDs
