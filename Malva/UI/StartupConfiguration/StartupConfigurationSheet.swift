@@ -116,11 +116,13 @@ struct StartupConfigurationSheet: View {
 
             Spacer(minLength: 0)
 
-            Toggle("Wait for Completion", isOn: $draft[index].waitsForCompletion)
-                .toggleStyle(.switch)
-                .controlSize(.small)
-                .fixedSize()
-                .help("The next terminal starts once this start script has finished.")
+            if shownScript == Script.start {
+                Toggle("Wait for Completion", isOn: $draft[index].waitsForCompletion)
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .fixedSize()
+                    .help("The next terminal starts once this start script has finished.")
+            }
             Picker("Script", selection: $shownScript) {
                 Text("Start").tag(Script.start)
                 Text("Stop").tag(Script.stop)
@@ -128,6 +130,9 @@ struct StartupConfigurationSheet: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             .fixedSize()
+            .padding(3)
+            .background(RoundedRectangle(cornerRadius: 9).fill(Palette.tabBarFill))
+            .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Palette.tabBarBorder))
         }
     }
 
