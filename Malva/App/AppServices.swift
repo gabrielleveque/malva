@@ -9,6 +9,7 @@ import Foundation
 final class AppServices {
     let store: WorkspaceStore
     let sessions: TerminalSessions
+    let runner: ProjectRunner
 
     init() {
         let runtime: GhosttyRuntime
@@ -25,5 +26,6 @@ final class AppServices {
 
         self.store = store
         self.sessions = sessions
+        self.runner = ProjectRunner(store: store, sessions: sessions)
     }
 }

@@ -3,7 +3,7 @@ import SwiftUI
 /// The round button before the project's name: it starts or stops the
 /// project's startup scripts, and shows where they are.
 struct ProjectStatusButton: View {
-    @Environment(WorkspaceStore.self) private var store
+    @Environment(ProjectRunner.self) private var runner
     let project: Project
 
     var body: some View {
@@ -37,9 +37,9 @@ struct ProjectStatusButton: View {
     private func toggle() {
         switch project.status {
         case .stopped, .failed:
-            store.startProject(project.id)
+            Task { await runner.start(project.id) }
         case .started, .starting:
-            store.stopProject(project.id)
+            Task { await runner.stop(project.id) }
         case .stopping:
             break
         }

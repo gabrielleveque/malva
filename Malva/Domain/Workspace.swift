@@ -39,16 +39,10 @@ struct Workspace: Codable, Equatable {
         addTerminal(to: projects[projects.count - 1].id)
     }
 
-    /// Marks a project as starting its startup scripts.
-    mutating func startProject(_ projectID: Project.ID) {
+    /// Change the status of a project
+    mutating func setProjectStatus(_ projectID: Project.ID, to status: Project.Status) {
         guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
-        projects[index].status = .starting
-    }
-
-    /// Marks a project as stopping its startup scripts.
-    mutating func stopProject(_ projectID: Project.ID) {
-        guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
-        projects[index].status = .stopping
+        projects[index].status = status
     }
 
     /// Removes a project and all of its terminals.

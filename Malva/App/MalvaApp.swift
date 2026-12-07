@@ -9,6 +9,7 @@ struct MalvaApp: App {
             MainView()
                 .environment(services.store)
                 .environment(services.sessions)
+                .environment(services.runner)
                 .frame(minWidth: 640, minHeight: 360)
         }
         .windowStyle(.hiddenTitleBar)

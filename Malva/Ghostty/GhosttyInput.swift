@@ -81,6 +81,17 @@ enum GhosttyInput {
         return mods
     }
 
+    /// The macOS key code of a letter key, such as `kVK_ANSI_C` for "c".
+    /// If the specified key code is not found `kVK_ANSI_C` is returned as default
+    static func keyCode(for letter: Character) -> Int {
+        switch letter {
+        case "c": kVK_ANSI_C
+        case "d": kVK_ANSI_D
+        case "z": kVK_ANSI_Z
+        default: kVK_ANSI_C
+        }
+    }
+
     private static func unshiftedCodepoint(of event: NSEvent) -> UInt32 {
         guard event.type == .keyDown || event.type == .keyUp,
               let scalar = event.characters(byApplyingModifiers: [])?.unicodeScalars.first

@@ -95,7 +95,9 @@ final class GhosttyRuntime {
             wakeup_cb: { _ in
                 DispatchQueue.main.async { MainActor.assumeIsolated { GhosttyRuntime.current?.tick() } }
             },
-            action_cb: { _, _, _ in false },
+            action_cb: { _, target, action in
+                GhosttyActions.handle(action, for: target)
+            },
             read_clipboard_cb: { userdata, _, state, _, _, _ in
                 GhosttyClipboard.read(surfaceUserdata: userdata, state: state)
             },

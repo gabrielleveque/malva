@@ -9,6 +9,7 @@ final class LineNumberRuler: NSRulerView {
         super.init(scrollView: textView.enclosingScrollView, orientation: .verticalRuler)
         clientView = textView
         ruleThickness = 44
+        clipsToBounds = true
     }
 
     @available(*, unavailable)
@@ -17,6 +18,12 @@ final class LineNumberRuler: NSRulerView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
+        NSColor(Palette.contentBackground).setFill()
+        bounds.intersection(dirtyRect).fill()
+
+        NSColor(Palette.sidebarBorder).setFill()
+        NSRect(x: bounds.maxX - 1, y: dirtyRect.minY, width: 1, height: dirtyRect.height).fill()
+
         drawHashMarksAndLabels(in: dirtyRect)
     }
 

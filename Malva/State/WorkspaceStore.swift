@@ -24,12 +24,8 @@ final class WorkspaceStore {
         update { $0.openFolder(folder) }
     }
 
-    func startProject(_ projectID: Project.ID) {
-        update { $0.startProject(projectID) }
-    }
-
-    func stopProject(_ projectID: Project.ID) {
-        update { $0.stopProject(projectID) }
+    func setProjectStatus(_ projectID: Project.ID, to status: Project.Status) {
+        update { $0.setProjectStatus(projectID, to: status) }
     }
 
     func removeProject(_ projectID: Project.ID) {

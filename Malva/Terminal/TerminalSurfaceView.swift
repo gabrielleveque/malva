@@ -1,5 +1,6 @@
 import AppKit
 import GhosttyKit
+import Carbon.HIToolbox
 
 /// The view of one terminal. It hosts a libghostty surface, which runs the
 /// shell and draws into the layer of this view.
@@ -24,8 +25,18 @@ final class TerminalSurfaceView: NSView {
     /// The text that an input method is composing, such as an accent before its letter.
     var markedText = NSMutableAttributedString()
 
+    /// Called with the exit code of each command that finishes in the shell.
+    var onCommandFinished: (Int16) -> Void = { _ in }
+
+    /// Whether the shell has shown its first prompt, and so reads what is typed.
+    private(set) var hasShownPrompt = false
+    private var promptWaiters: [CheckedContinuation<Void, Never>] = []
+
     private let runtime: GhosttyRuntime
     private let workingDirectory: String
+
+    /// How long `waitForPrompt()` waits for a shell that never reports its prompt.
+    private static let promptTimeout = Duration.seconds(5)
 
     /// Every view that has a surface, so a libghostty callback can find its view.
     private static let liveViews = NSHashTable<TerminalSurfaceView>.weakObjects()
@@ -66,6 +77,68 @@ final class TerminalSurfaceView: NSView {
     func performBindingAction(_ action: String) {
         guard let surface else { return }
         _ = action.withCString { ghostty_surface_binding_action(surface, $0, UInt(action.utf8.count)) }
+    }
+
+    /// Sends text to the shell, as if it was pasted: a shell such as zsh then
+    /// waits for Return before running it.
+    func type(_ text: String) {
+        guard let surface else { return }
+        ghostty_surface_text(surface, text, UInt(text.utf8.count))
+    }
+
+    /// Presses and releases a key, such as `kVK_Return`, with modifiers.
+    ///
+    /// `character` is the key's character without modifiers, such as "c" for
+    /// Ctrl+C: libghostty needs it to encode a key with Control.
+    func press(_ keyCode: Int, mods: ghostty_input_mods_e = GHOSTTY_MODS_NONE, character: Character? = nil) {
+        guard let surface else { return }
+        var key = ghostty_input_key_s()
+        key.keycode = UInt32(keyCode)
+        key.mods = mods
+        key.consumed_mods = GHOSTTY_MODS_NONE
+        key.unshifted_codepoint = character?.unicodeScalars.first?.value ?? 0
+        key.text = nil
+        key.composing = false
+
+        key.action = GHOSTTY_ACTION_PRESS
+        _ = ghostty_surface_key(surface, key)
+        key.action = GHOSTTY_ACTION_RELEASE
+        _ = ghostty_surface_key(surface, key)
+    }
+
+    /// Reports that a command finished in the shell. libghostty knows it from
+    /// its shell integration, which marks where each command starts and ends.
+    func commandDidFinish(exitCode: Int16) {
+        onCommandFinished(exitCode)
+    }
+
+    /// Whether a command is running in the shell, rather than the shell
+    /// waiting at its prompt. libghostty knows it from its shell integration.
+    ///
+    /// Right after a command finishes, it is still true for a few milliseconds,
+    /// until the shell draws its next prompt.
+    var isRunningCommand: Bool {
+        guard let surface else { return false }
+        return ghostty_surface_needs_confirm_quit(surface)
+    }
+
+    /// Waits until the shell has shown its first prompt.
+    ///
+    /// Text typed before then could be lost while the shell starts. A shell
+    /// without libghostty's shell integration never reports its prompt, so the
+    /// wait ends after a few seconds anyway.
+    func waitForPrompt() async {
+        guard !hasShownPrompt else { return }
+        await withCheckedContinuation { promptWaiters.append($0) }
+    }
+
+    /// Reports that the shell is showing a prompt. The shell integration
+    /// reports the current directory just before each prompt.
+    func shellDidShowPrompt() {
+        guard !hasShownPrompt else { return }
+        hasShownPrompt = true
+        promptWaiters.forEach { $0.resume() }
+        promptWaiters = []
     }
 
     @objc func copy(_: Any?) {
@@ -149,6 +222,11 @@ final class TerminalSurfaceView: NSView {
 
         Self.liveViews.add(self)
         ghostty_surface_set_focus(surface, window.firstResponder === self)
+
+        Task {
+            try? await Task.sleep(for: Self.promptTimeout)
+            shellDidShowPrompt()
+        }
     }
 
     private func updateSurfaceSize() {
