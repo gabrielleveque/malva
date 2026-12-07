@@ -27,7 +27,7 @@ extension TerminalSurfaceView {
         textTypedDuringKeyDown = nil
 
         var key = GhosttyInput.keyEvent(from: event, action: action)
-        key.consumed_mods = GhosttyInput.consumedMods(from: translated.modifierFlags)
+        key.consumed_mods = GhosttyInput.consumedModifiers(from: translated.modifierFlags)
 
         if !typed.isEmpty {
             typed.forEach { send(key, text: $0, to: surface) }
@@ -82,15 +82,15 @@ extension TerminalSurfaceView {
         }
     }
 
-    /// The event as macOS should interpret it, given libghostty's `macos-option-as-alt` setting.
+    /// Returns the event as macOS should interpret it, given libghostty's `macos-option-as-alt` setting.
     ///
     /// With that setting, the Option key is Alt for the program and must not
     /// type special characters, so it is removed before the text is interpreted.
     private func translatedForOptionKey(_ event: NSEvent, surface: ghostty_surface_t) -> NSEvent {
-        let mods = GhosttyInput.mods(from: event.modifierFlags)
-        let translatedMods = ghostty_surface_key_translation_mods(surface, mods)
-        guard mods.rawValue & GHOSTTY_MODS_ALT.rawValue != 0,
-              translatedMods.rawValue & GHOSTTY_MODS_ALT.rawValue == 0
+        let modifiers = GhosttyInput.modifiers(from: event.modifierFlags)
+        let translatedModifiers = ghostty_surface_key_translation_mods(surface, modifiers)
+        guard modifiers.rawValue & GHOSTTY_MODS_ALT.rawValue != 0,
+              translatedModifiers.rawValue & GHOSTTY_MODS_ALT.rawValue == 0
         else { return event }
 
         let flags = event.modifierFlags.subtracting(.option)

@@ -64,11 +64,11 @@ struct StartupConfigurationSheet: View {
                 .padding(8)
             Divider()
             if let index = selectedIndex {
-                terminalSettings(index)
+                terminalSettings(at: index)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                 Divider()
-                CodeEditor(text: script(of: index))
+                CodeEditor(text: script(at: index))
             } else {
                 ContentUnavailableView(
                     "No Terminal",
@@ -104,7 +104,7 @@ struct StartupConfigurationSheet: View {
             .foregroundStyle(Palette.rowIcon)
     }
 
-    private func terminalSettings(_ index: Int) -> some View {
+    private func terminalSettings(at index: Int) -> some View {
         HStack(spacing: 12) {
             Text("Terminal Name")
                 .font(.system(size: 12))
@@ -131,7 +131,8 @@ struct StartupConfigurationSheet: View {
         }
     }
 
-    private func script(of index: Int) -> Binding<String> {
+    /// Returns the script of the terminal at `index` that the editor shows.
+    private func script(at index: Int) -> Binding<String> {
         switch shownScript {
         case .start: $draft[index].startScript
         case .stop: $draft[index].stopScript

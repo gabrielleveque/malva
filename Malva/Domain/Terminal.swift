@@ -2,6 +2,7 @@ import Foundation
 
 /// A shell session, shown as a tab in the header and as a row in the sidebar.
 struct Terminal: Identifiable, Codable, Equatable {
+    /// The name of a new terminal, and of a terminal whose name is blank.
     static let defaultName = "zsh"
 
     let id: UUID

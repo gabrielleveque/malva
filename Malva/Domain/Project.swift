@@ -35,6 +35,6 @@ extension Project {
         case stopped
         case starting
         case started
-        case failed(exitCode: Int32)
+        case failed(exitCode: Int16)
     }
 }

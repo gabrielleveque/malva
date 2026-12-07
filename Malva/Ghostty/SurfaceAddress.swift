@@ -9,10 +9,12 @@ import Foundation
 struct SurfaceAddress: Equatable {
     private let bits: UInt
 
+    /// Creates the address of a pointer.
     init(_ pointer: UnsafeMutableRawPointer?) {
         bits = UInt(bitPattern: pointer)
     }
 
+    /// The pointer back, for use on the main thread.
     var pointer: UnsafeMutableRawPointer? {
         UnsafeMutableRawPointer(bitPattern: bits)
     }

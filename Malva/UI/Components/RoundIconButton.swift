@@ -9,6 +9,12 @@ struct RoundIconButton: View {
     private let systemImage: String
     private let action: () -> Void
 
+    /// Creates a round button that shows an SF Symbol.
+    ///
+    /// - Parameters:
+    ///   - title: The tooltip and the accessibility label.
+    ///   - systemImage: The SF Symbol to show.
+    ///   - action: Called when the button is clicked.
     init(_ title: String, systemImage: String, action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage

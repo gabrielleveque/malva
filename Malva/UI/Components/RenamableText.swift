@@ -16,6 +16,8 @@ struct RenamableText: View {
     @State private var draft = ""
     @FocusState private var isFieldFocused: Bool
 
+    /// Creates a name that can be renamed in place.
+    ///
     /// - Parameters:
     ///   - text: The current name.
     ///   - isRenaming: Whether the field is shown instead of the name.

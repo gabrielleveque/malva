@@ -26,14 +26,14 @@ enum Palette {
     static let roundButtonFill = Color(hex: 0x2C2E2F)
     static let roundButtonBorder = Color(hex: 0x444647)
 
-    /// The background of a terminal, as a tab and as a sidebar row: the
+    /// Returns the background of a terminal, as a tab and as a sidebar row: the
     /// selection wins over the hover.
     static func itemBackground(isSelected: Bool = false, isHovered: Bool = false) -> Color {
         if isSelected { return itemSelected }
         return isHovered ? itemHovered : .clear
     }
 
-    /// The color of a terminal's name, as a tab and as a sidebar row.
+    /// Returns the color of a terminal's name, as a tab and as a sidebar row.
     static func itemText(isSelected: Bool = false) -> Color {
         isSelected ? primaryText : secondaryText
     }

@@ -11,12 +11,14 @@ struct TerminalArea: View {
             if let project = workspace.selectedProject, let terminal = workspace.selectedTerminal {
                 TerminalContainer(terminalID: terminal.id, workingDirectory: project.path, sessions: sessions)
             } else if let project = workspace.selectedProject {
-                emptyState("No tab is open in \(project.name).", action: "New Tab") {
+                emptyState("No tab is open in \(project.name).", actionTitle: "New Tab") {
                     store.addTerminal(to: project.id)
                 }
             } else {
-                emptyState("Add a project to start.", action: "Add Project…") {
-                    FolderPicker.chooseFolder().map(store.openFolder)
+                emptyState("Add a project to start.", actionTitle: "Add Project…") {
+                    if let folder = FolderPicker.chooseFolder() {
+                        store.openFolder(folder)
+                    }
                 }
             }
         }
@@ -24,11 +26,15 @@ struct TerminalArea: View {
         .background(Palette.contentBackground)
     }
 
-    private func emptyState(_ message: String, action: String, perform: @escaping () -> Void) -> some View {
+    private func emptyState(
+        _ message: String,
+        actionTitle: String,
+        action: @escaping () -> Void
+    ) -> some View {
         VStack(spacing: 12) {
             Text(message)
                 .foregroundStyle(Palette.secondaryText)
-            Button(action, action: perform)
+            Button(actionTitle, action: action)
         }
     }
 }

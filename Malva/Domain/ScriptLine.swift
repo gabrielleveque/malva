@@ -1,15 +1,18 @@
-import SwiftUI
+import Foundation
 
 /// One line of a start or stop script, as Malva reads it.
 enum ScriptLine: Equatable {
+    /// A command that the shell runs.
     case shell(String)
+    /// A press of a letter key with Control, written `send_control("c")`.
     case sendControl(Character)
+    /// A Malva command that Malva does not know. The script stops there.
     case unknown(String)
 
-    nonisolated(unsafe) private static let malvaCommand = /\s*(\w+)\((.*)\)\s*/
-    nonisolated(unsafe) private static let quotedLetter = /"([A-Za-z])"/
+    private nonisolated(unsafe) static let malvaCommand = /\s*(\w+)\((.*)\)\s*/
+    private nonisolated(unsafe) static let quotedLetter = /"([A-Za-z])"/
 
-    /// The lines to run, without blank lines and `#` comments.
+    /// Returns the lines of `script` to run, without blank lines and `#` comments.
     static func lines(of script: String) -> [ScriptLine] {
         script.split(separator: "\n").compactMap { line in
             let trimmed = line.trimmingCharacters(in: .whitespaces)

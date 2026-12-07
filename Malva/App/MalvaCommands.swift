@@ -14,7 +14,9 @@ struct MalvaCommands: Commands {
             .disabled(store.workspace.selection == nil)
 
             Button("Add Project…") {
-                FolderPicker.chooseFolder().map(store.openFolder)
+                if let folder = FolderPicker.chooseFolder() {
+                    store.openFolder(folder)
+                }
             }
             .keyboardShortcut("o")
 

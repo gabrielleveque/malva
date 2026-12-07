@@ -21,7 +21,7 @@ final class AppServices {
 
         let store = WorkspaceStore(repository: FileWorkspaceRepository())
         let sessions = TerminalSessions(runtime: runtime)
-        store.onTerminalsRemoved = { [sessions] in sessions.close($0) }
+        store.onTerminalsRemoved = { [sessions] in sessions.closeTerminals($0) }
         sessions.onShellExited = { [store] in store.closeTerminal($0) }
 
         self.store = store

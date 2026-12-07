@@ -11,10 +11,12 @@ final class TrafficLights {
     private weak var window: NSWindow?
     private var observers: [any NSObjectProtocol] = []
 
-    /// The horizontal position of the close button and the space between two buttons.
+    /// The horizontal position of the close button.
     private let leading: CGFloat = 18
+    /// The space between two buttons.
     private let spacing: CGFloat = 6
 
+    /// Creates the traffic lights of a window and moves them in place.
     init(window: NSWindow) {
         self.window = window
         let names: [Notification.Name] = [
@@ -32,6 +34,7 @@ final class TrafficLights {
         apply()
     }
 
+    /// Moves the title bar area and the window buttons in place.
     func apply() {
         guard let window, !window.styleMask.contains(.fullScreen),
               let closeButton = window.standardWindowButton(.closeButton),

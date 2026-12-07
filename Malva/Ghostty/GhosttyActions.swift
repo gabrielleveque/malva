@@ -6,7 +6,8 @@ import GhosttyKit
 /// libghostty may call from its own threads, so each action copies what it
 /// needs and continues on the main thread.
 enum GhosttyActions {
-    /// Returns whether Malva handled the action. libghostty does its default for the others.
+    /// Performs an action for its target, and returns whether Malva handled it.
+    /// libghostty does its default for the others.
     static func handle(_ action: ghostty_action_s, for target: ghostty_target_s) -> Bool {
         switch action.tag {
         case GHOSTTY_ACTION_COMMAND_FINISHED:

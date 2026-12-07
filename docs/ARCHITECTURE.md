@@ -26,7 +26,7 @@ Each layer only uses the layers below it. `App` is the one place that
 connects them.
 
 ```
-App           MalvaApp, AppServices, MalvaCommands      creates and connects everything
+App           MalvaApp, AppServices, ProjectRunner      creates and connects everything
 UI            MainView, Sidebar, Header, TerminalArea    SwiftUI views
 Terminal      TerminalSessions, TerminalSurfaceView      one NSView per terminal
 Ghostty       GhosttyRuntime, GhosttyInput, Clipboard    the libghostty C API
@@ -38,7 +38,7 @@ Domain        Workspace, Project, Terminal               plain values and rules
 ### Domain (`Malva/Domain`)
 
 Plain `struct`s with no side effects. All the rules live here, so they are
-easy to read and to test (`MalvaTests/WorkspaceTests.swift`):
+easy to read and to test (`MalvaTests/Domain/WorkspaceTests.swift`):
 
 - `Workspace`: the list of projects and the selection. Its `mutating`
   functions are every change the app can make: open a folder, add or close a
@@ -47,6 +47,8 @@ easy to read and to test (`MalvaTests/WorkspaceTests.swift`):
   scripts (`Project.Status`, not saved).
 - `Terminal`: an ID, a name (`zsh` by default), and the scripts it types when
   its project starts and stops.
+- `ScriptLine`: one line of those scripts, a shell command or a Malva command
+  such as `send_control("c")`.
 
 ### Persistence (`Malva/Persistence`)
 
@@ -111,9 +113,12 @@ SwiftUI views that follow the design spec:
 `AppServices` creates the objects and connects the two directions:
 
 - a terminal removed from the workspace ends its shell
-  (`store.onTerminalsRemoved` → `sessions.close`);
+  (`store.onTerminalsRemoved` → `sessions.closeTerminals`);
 - a shell that exits on its own removes its terminal
   (`sessions.onShellExited` → `store.closeTerminal`).
+
+`ProjectRunner` runs the start and stop scripts of a project in its
+terminals, through `TerminalSessions`.
 
 `MalvaCommands` is the menu bar and its shortcuts. Menu shortcuts win over
 libghostty's keybindings (`TerminalSurfaceView.performKeyEquivalent`).

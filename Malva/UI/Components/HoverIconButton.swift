@@ -14,6 +14,8 @@ struct HoverIconButton: View {
 
     @State private var isHovered = false
 
+    /// Creates a button that shows an SF Symbol.
+    ///
     /// - Parameters:
     ///   - title: The tooltip and the accessibility label.
     ///   - systemImage: The SF Symbol to show.

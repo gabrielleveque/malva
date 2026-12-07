@@ -62,21 +62,21 @@ extension TerminalSurfaceView {
             surface,
             event.scrollingDeltaX,
             event.scrollingDeltaY,
-            GhosttyInput.scrollMods(for: event)
+            GhosttyInput.scrollModifiers(for: event)
         )
     }
 
     private func sendButton(_ state: ghostty_input_mouse_state_e, of event: NSEvent) {
         guard let surface else { return }
         sendPosition(of: event)
-        let mods = GhosttyInput.mods(from: event.modifierFlags)
-        _ = ghostty_surface_mouse_button(surface, state, GhosttyInput.mouseButton(for: event), mods)
+        let modifiers = GhosttyInput.modifiers(from: event.modifierFlags)
+        _ = ghostty_surface_mouse_button(surface, state, GhosttyInput.mouseButton(for: event), modifiers)
     }
 
     private func sendPosition(of event: NSEvent) {
         guard let surface else { return }
         let point = convert(event.locationInWindow, from: nil)
-        let mods = GhosttyInput.mods(from: event.modifierFlags)
-        ghostty_surface_mouse_pos(surface, point.x, bounds.height - point.y, mods)
+        let modifiers = GhosttyInput.modifiers(from: event.modifierFlags)
+        ghostty_surface_mouse_pos(surface, point.x, bounds.height - point.y, modifiers)
     }
 }

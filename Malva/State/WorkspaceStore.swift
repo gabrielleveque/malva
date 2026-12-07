@@ -41,12 +41,12 @@ final class WorkspaceStore {
         addTerminal(to: projectID)
     }
 
-    func renameProject(_ projectID: Project.ID, name: String) {
-        update { $0.renameProject(projectID, name: name) }
+    func renameProject(_ projectID: Project.ID, to name: String) {
+        update { $0.renameProject(projectID, to: name) }
     }
 
-    func renameTerminal(_ terminalID: Terminal.ID, name: String) {
-        update { $0.renameTerminal(terminalID, name: name) }
+    func renameTerminal(_ terminalID: Terminal.ID, to name: String) {
+        update { $0.renameTerminal(terminalID, to: name) }
     }
 
     func setTerminals(_ terminals: [Terminal], of projectID: Project.ID) {
@@ -70,6 +70,7 @@ final class WorkspaceStore {
         update { $0.toggleExpansion(of: projectID) }
     }
 
+    /// Applies `change` to the workspace, saves it, and reports the terminals it removed.
     private func update(_ change: (inout Workspace) -> Void) {
         let terminalsBefore = workspace.terminalIDs
         change(&workspace)

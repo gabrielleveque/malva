@@ -14,10 +14,12 @@ struct Workspace: Codable, Equatable {
     var projects: [Project] = []
     var selection: Selection?
 
+    /// The project shown in the header, if any.
     var selectedProject: Project? {
         projects.first { $0.id == selection?.projectID }
     }
 
+    /// The terminal shown below the header, if any.
     var selectedTerminal: Terminal? {
         selectedProject?.terminals.first { $0.id == selection?.terminalID }
     }
@@ -35,11 +37,12 @@ struct Workspace: Codable, Equatable {
             selection = Selection(projectID: existing.id, terminalID: existing.terminals.first?.id)
             return
         }
-        projects.append(Project(folder: folder))
-        addTerminal(to: projects[projects.count - 1].id)
+        let project = Project(folder: folder)
+        projects.append(project)
+        addTerminal(to: project.id)
     }
 
-    /// Change the status of a project
+    /// Changes the status of a project's startup scripts.
     mutating func setProjectStatus(_ projectID: Project.ID, to status: Project.Status) {
         guard let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
         projects[index].status = status
@@ -65,14 +68,14 @@ struct Workspace: Codable, Equatable {
     /// Renames a project. A blank name keeps the current one.
     ///
     /// Only the name shown in Malva changes: the folder on disk keeps its name.
-    mutating func renameProject(_ projectID: Project.ID, name: String) {
+    mutating func renameProject(_ projectID: Project.ID, to name: String) {
         let name = name.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty, let index = projects.firstIndex(where: { $0.id == projectID }) else { return }
         projects[index].name = name
     }
 
     /// Renames a terminal.
-    mutating func renameTerminal(_ terminalID: Terminal.ID, name: String) {
+    mutating func renameTerminal(_ terminalID: Terminal.ID, to name: String) {
         guard let projectIndex = projects.firstIndex(where: { $0.terminals.contains { $0.id == terminalID } }),
               let index = projects[projectIndex].terminals.firstIndex(where: { $0.id == terminalID })
         else { return }

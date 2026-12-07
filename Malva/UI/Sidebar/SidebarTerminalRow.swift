@@ -19,7 +19,7 @@ struct SidebarTerminalRow: View {
                     .frame(width: 9, height: 11)
                     .offset(y: -4)
                 RenamableText(terminal.name, isRenaming: $isRenaming) { name in
-                    store.renameTerminal(terminal.id, name: name)
+                    store.renameTerminal(terminal.id, to: name)
                 }
                 .font(.system(size: 13, weight: .medium))
                 .foregroundStyle(Palette.itemText(isSelected: isSelected))

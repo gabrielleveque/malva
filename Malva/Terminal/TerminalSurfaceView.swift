@@ -1,6 +1,5 @@
 import AppKit
 import GhosttyKit
-import Carbon.HIToolbox
 
 /// The view of one terminal. It hosts a libghostty surface, which runs the
 /// shell and draws into the layer of this view.
@@ -14,6 +13,8 @@ import Carbon.HIToolbox
 /// `TerminalSurfaceView+Mouse.swift`.
 @MainActor
 final class TerminalSurfaceView: NSView {
+    /// The libghostty surface, from the first time the view is in a window
+    /// with a size until `destroy()`.
     private(set) var surface: ghostty_surface_t?
 
     /// Called when the shell exits.
@@ -29,7 +30,7 @@ final class TerminalSurfaceView: NSView {
     var onCommandFinished: (Int16) -> Void = { _ in }
 
     /// Whether the shell has shown its first prompt, and so reads what is typed.
-    private(set) var hasShownPrompt = false
+    private var hasShownPrompt = false
     private var promptWaiters: [CheckedContinuation<Void, Never>] = []
 
     private let runtime: GhosttyRuntime
@@ -52,11 +53,12 @@ final class TerminalSurfaceView: NSView {
         nil
     }
 
-    /// The view whose surface has `address` as its userdata, if that view still exists.
+    /// Returns the view whose surface has `address` as its userdata, if that view still exists.
     static func live(at address: SurfaceAddress) -> TerminalSurfaceView? {
         liveViews.allObjects.first { $0.address == address }
     }
 
+    /// The address of this view, which is its surface's userdata.
     var address: SurfaceAddress {
         SurfaceAddress(Unmanaged.passUnretained(self).toOpaque())
     }
@@ -69,6 +71,7 @@ final class TerminalSurfaceView: NSView {
         self.surface = nil
     }
 
+    /// Reports that libghostty closed the surface, because its shell exited.
     func surfaceDidClose() {
         onClose()
     }
@@ -90,11 +93,11 @@ final class TerminalSurfaceView: NSView {
     ///
     /// `character` is the key's character without modifiers, such as "c" for
     /// Ctrl+C: libghostty needs it to encode a key with Control.
-    func press(_ keyCode: Int, mods: ghostty_input_mods_e = GHOSTTY_MODS_NONE, character: Character? = nil) {
+    func press(_ keyCode: Int, modifiers: ghostty_input_mods_e = GHOSTTY_MODS_NONE, character: Character? = nil) {
         guard let surface else { return }
         var key = ghostty_input_key_s()
         key.keycode = UInt32(keyCode)
-        key.mods = mods
+        key.mods = modifiers
         key.consumed_mods = GHOSTTY_MODS_NONE
         key.unshifted_codepoint = character?.unicodeScalars.first?.value ?? 0
         key.text = nil

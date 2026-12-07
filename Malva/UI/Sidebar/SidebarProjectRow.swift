@@ -20,7 +20,7 @@ struct SidebarProjectRow: View {
                 Image(systemName: "folder")
                     .font(.system(size: 13))
                 RenamableText(project.name, isRenaming: $isRenaming) { name in
-                    store.renameProject(project.id, name: name)
+                    store.renameProject(project.id, to: name)
                 }
                 .foregroundStyle(Palette.primaryText)
 

@@ -72,6 +72,8 @@ struct SidebarView: View {
     }
 
     private func openFolder() {
-        FolderPicker.chooseFolder().map(store.openFolder)
+        if let folder = FolderPicker.chooseFolder() {
+            store.openFolder(folder)
+        }
     }
 }

@@ -12,6 +12,7 @@ import os
 /// callback only moves the work to the main thread.
 @MainActor
 final class GhosttyRuntime {
+    /// The libghostty app, which every surface belongs to.
     let app: ghostty_app_t
     private let config: ghostty_config_t
 
@@ -19,7 +20,7 @@ final class GhosttyRuntime {
     private static var current: GhosttyRuntime?
     private var notificationTokens: [any NSObjectProtocol] = []
 
-    /// Starts libghostty.
+    /// Creates the runtime and starts libghostty.
     ///
     /// The configuration is Malva's defaults (`defaults.ghostty` in the bundle),
     /// then the user's own Ghostty configuration, which wins.
@@ -37,7 +38,7 @@ final class GhosttyRuntime {
         ghostty_config_load_recursive_files(config)
         ghostty_config_finalize(config)
 
-        var runtimeConfig = Self.runtimeConfig()
+        var runtimeConfig = Self.makeRuntimeConfig()
         guard let app = ghostty_app_new(&runtimeConfig, config) else {
             ghostty_config_free(config)
             throw .appCreationFailed
@@ -88,7 +89,8 @@ final class GhosttyRuntime {
         setlocale(LC_NUMERIC, "C")
     }
 
-    private nonisolated static func runtimeConfig() -> ghostty_runtime_config_s {
+    /// Creates the callbacks that libghostty makes into Malva.
+    private nonisolated static func makeRuntimeConfig() -> ghostty_runtime_config_s {
         ghostty_runtime_config_s(
             userdata: nil,
             supports_selection_clipboard: false,

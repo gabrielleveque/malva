@@ -1,7 +1,7 @@
 import AppKit
-import Observation
 import Carbon.HIToolbox
 import GhosttyKit
+import Observation
 
 /// Keeps the view, and so the running shell, of every open terminal.
 ///
@@ -51,27 +51,28 @@ final class TerminalSessions {
 
     /// Types a command into a terminal and runs it with Return.
     ///
-    /// Waits until the command has finished, and returns its exit code. Returns
-    /// -1 when the terminal's shell could not start, or was closed meanwhile.
-    func run(_ command: String, in terminalID: Terminal.ID, workingDirectory: String) async -> Int16 {
-        guard let view = await readyView(for: terminalID, workingDirectory: workingDirectory) else { return -1 }
+    /// Waits until the command has finished, and returns its exit code, or
+    /// `nil` when the terminal's shell could not start or was closed meanwhile.
+    func run(_ command: String, in terminalID: Terminal.ID, workingDirectory: String) async -> Int16? {
+        guard let view = await readyView(for: terminalID, workingDirectory: workingDirectory) else { return nil }
 
-        let exitCode = await nextCommandExitCode(in: terminalID) {
+        return await nextCommandExitCode(in: terminalID) {
             view.type(command)
             view.press(kVK_Return)
         }
-        return exitCode ?? -1
     }
 
     /// Presses a key with Control in a terminal, such as Ctrl+C.
     ///
     /// When a command is running, waits until it has finished, for
     /// `interruptTimeout` at most. At a prompt, nothing finishes, so it
-    /// returns at once.
+    /// returns at once. Does nothing when `letter` is not a lowercase ASCII letter.
     func sendControl(_ letter: Character, to terminalID: Terminal.ID, workingDirectory: String) async {
-        guard let view = await readyView(for: terminalID, workingDirectory: workingDirectory) else { return }
+        guard let keyCode = GhosttyInput.keyCode(for: letter),
+              let view = await readyView(for: terminalID, workingDirectory: workingDirectory)
+        else { return }
 
-        let press = { view.press(GhosttyInput.keyCode(for: letter), mods: GHOSTTY_MODS_CTRL, character: letter) }
+        let press = { view.press(keyCode, modifiers: GHOSTTY_MODS_CTRL, character: letter) }
         guard await isRunningCommand(in: terminalID, view: view) else {
             press()
             return
@@ -79,7 +80,7 @@ final class TerminalSessions {
         _ = await nextCommandExitCode(in: terminalID, timeout: Self.interruptTimeout, after: press)
     }
 
-    /// The view of a terminal. The first call creates it, and its shell starts in `workingDirectory`.
+    /// Returns the view of a terminal. The first call creates it, and its shell starts in `workingDirectory`.
     func view(for terminalID: Terminal.ID, workingDirectory: String) -> TerminalSurfaceView {
         if let view = views[terminalID] { return view }
         let view = TerminalSurfaceView(runtime: runtime, workingDirectory: workingDirectory)
@@ -92,7 +93,7 @@ final class TerminalSessions {
     }
 
     /// Ends the shells of the given terminals and frees their views.
-    func close(_ terminalIDs: Set<Terminal.ID>) {
+    func closeTerminals(_ terminalIDs: Set<Terminal.ID>) {
         for id in terminalIDs {
             guard let view = views.removeValue(forKey: id) else { continue }
             view.destroy()
@@ -101,7 +102,7 @@ final class TerminalSessions {
         }
     }
 
-    /// Whether a command is running in a terminal: one that Malva is waiting
+    /// Returns whether a command is running in a terminal: one that Malva is waiting
     /// for, or, as libghostty sees it, one the user started.
     ///
     /// libghostty still sees a command that has just finished for a few
@@ -147,7 +148,7 @@ final class TerminalSessions {
         commandWaiters[terminalID]?.remove(at: index).continuation.resume(returning: exitCode)
     }
 
-    /// The view of a terminal, with its shell started and showing its prompt,
+    /// Returns the view of a terminal, with its shell started and showing its prompt,
     /// so it can be typed into. `nil` when the shell could not start.
     ///
     /// A shell only starts once its view is in a window, and `TerminalContainer`

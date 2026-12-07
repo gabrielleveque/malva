@@ -82,7 +82,7 @@ struct WorkspaceTests {
         workspace.openFolder(folder)
         let projectID = try #require(workspace.projects.first?.id)
 
-        workspace.renameProject(projectID, name: "  Chiffra API ")
+        workspace.renameProject(projectID, to: "  Chiffra API ")
 
         #expect(workspace.projects.first?.name == "Chiffra API")
         #expect(workspace.projects.first?.path == "/Users/me/chiffra")
@@ -94,7 +94,7 @@ struct WorkspaceTests {
         workspace.openFolder(folder)
         let projectID = try #require(workspace.projects.first?.id)
 
-        workspace.renameProject(projectID, name: "   ")
+        workspace.renameProject(projectID, to: "   ")
 
         #expect(workspace.projects.first?.name == "chiffra")
     }
