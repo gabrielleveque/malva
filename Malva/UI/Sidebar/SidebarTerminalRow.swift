@@ -42,10 +42,13 @@ struct SidebarTerminalRow: View {
         .onHover { isHovered = $0 }
         .buttonStyle(.plain)
         .contextMenu {
-            Button("Rename") {
+            Button("Rename", systemImage: "pencil") {
                 isRenaming = true
             }
-            Button("Close", action: closeTerminal)
+            .labelStyle(.titleAndIcon)
+
+            Button("Close", systemImage: "xmark", action: closeTerminal)
+            .labelStyle(.titleAndIcon)
         }
     }
 

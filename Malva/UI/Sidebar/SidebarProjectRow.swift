@@ -45,17 +45,24 @@ struct SidebarProjectRow: View {
         )
         .buttonStyle(.plain)
         .contextMenu {
-            Button("New Tab", action: addTerminal)
-            Button("Startup Configuration") {
+            Button("New Tab", systemImage: "plus", action: addTerminal)
+            .labelStyle(.titleAndIcon)
+
+            Button("Startup Configuration", systemImage: "gearshape") {
                 isEditingStartupConfiguration = true
             }
+            .labelStyle(.titleAndIcon)
+
             Divider()
-            Button("Rename") {
+            Button("Rename", systemImage: "pencil") {
                 isRenaming = true
             }
-            Button("Remove") {
+            .labelStyle(.titleAndIcon)
+
+            Button("Remove", systemImage: "xmark") {
                 store.removeProject(project.id)
             }
+            .labelStyle(.titleAndIcon)
         }
         .sheet(isPresented: $isEditingStartupConfiguration) {
             StartupConfigurationSheet(project: project)
