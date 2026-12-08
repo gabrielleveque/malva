@@ -9,7 +9,9 @@ struct TerminalArea: View {
         let workspace = store.workspace
         Group {
             if let project = workspace.selectedProject, let terminal = workspace.selectedTerminal {
-                TerminalContainer(terminalID: terminal.id, workingDirectory: project.path, sessions: sessions)
+                TerminalContainer(project: project, terminalID: terminal.id, sessions: sessions) { direction in
+                    store.swipeTerminal(in: project, to: direction)
+                }
             } else if let project = workspace.selectedProject {
                 emptyState("No tab is open in \(project.name).", actionTitle: "New Tab") {
                     store.addTerminal(to: project.id)

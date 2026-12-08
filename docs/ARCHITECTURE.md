@@ -89,7 +89,8 @@ and padding), then the user's own Ghostty configuration, which wins.
   as its view, and SwiftUI can rebuild views at any time, so the views live
   here and not in SwiftUI. That is why a background tab keeps its shell.
 - `TerminalContainer` is the bridge to SwiftUI: it shows the view of the
-  selected terminal.
+  selected terminal in a `SwipeTerminalView` (`UI/Swipe`), which slides to the
+  terminal on its left or right when the user swipes two fingers sideways.
 
 ### UI (`Malva/UI`)
 
